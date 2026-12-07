@@ -1,48 +1,91 @@
-<view class="page">
+<view class="page home-page">
   <view class="topbar" style="{{nav.topbarStyle}}">
-    <view class="topbar__title">箱里有什么</view>
+    <view class="topbar__brand">
+      <view class="topbar__logo">
+        <view class="app-icon app-icon--box app-icon--light app-icon--sm"></view>
+      </view>
+      <view class="topbar__title">箱里有什么</view>
+    </view>
     <view class="topbar__actions">
-      <view class="icon-btn icon-btn--bell"></view>
+      <view class="icon-btn icon-btn--bell" bindtap="goReminders"></view>
       <view class="icon-btn icon-btn--gear" bindtap="goSettings"></view>
     </view>
   </view>
 
-  <view class="header-spacer"></view>
-
-  <view class="search-shell" bindtap="goSearch">
-    <view class="search-icon app-icon app-icon--search app-icon--muted"></view>
-    <input
-      class="search-input"
-      placeholder="搜索盒子或物品..."
-      confirm-type="search"
-      value="{{query}}"
-      bindinput="onQueryInput"
-      bindconfirm="onSearchConfirm"
-    />
-  </view>
-
-  <view class="chip-row-fixed">
-    <view
-      wx:for="{{filters}}"
-      wx:key="key"
-      class="chip {{item.key === activeFilterKey ? 'chip--active' : ''}}"
-      bindtap="onFilterTap"
-      data-key="{{item.key}}"
-    >
-      {{item.label}}
+  <view class="home-overview">
+    <view class="overview-card" bindtap="goLocations">
+      <view class="overview-item">
+        <view class="overview-num">{{stats.boxCount}}</view>
+        <view class="overview-label">收纳盒</view>
+      </view>
+      <view class="overview-divider"></view>
+      <view class="overview-item">
+        <view class="overview-num overview-num--dark">{{stats.itemCount}}</view>
+        <view class="overview-label">在库物品</view>
+      </view>
+      <view class="overview-divider"></view>
+      <view class="overview-item">
+        <view class="overview-num overview-num--blue">{{stats.locationCount}}</view>
+        <view class="overview-label">空间位置</view>
+      </view>
     </view>
   </view>
 
+  <view class="search-shell home-search" bindtap="goSearch">
+    <view class="search-icon app-icon app-icon--search app-icon--muted"></view>
+    <input
+      class="search-input"
+      placeholder="搜索盒子、物品或标签..."
+      placeholder-style="color:#8b9791;"
+      confirm-type="search"
+      value="{{query}}"
+      catchtap="noop"
+      bindinput="onQueryInput"
+      bindconfirm="onSearchConfirm"
+    />
+    <view class="search-go" catchtap="goSearch">搜索</view>
+  </view>
+
+  <scroll-view class="chip-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
+    <view class="chip-row">
+      <view
+        wx:for="{{filters}}"
+        wx:key="key"
+        class="chip {{item.key === activeFilterKey ? 'chip--active' : ''}}"
+        bindtap="onFilterTap"
+        data-key="{{item.key}}"
+      >
+        {{item.label}}
+      </view>
+    </view>
+  </scroll-view>
+
+  <view class="list-head">
+    <view class="list-head__title">{{isRecentMode ? '最近更新的物品' : activeFilterLabel}}</view>
+    <view class="list-head__count">{{isRecentMode ? recentItems.length + ' 件' : boxCards.length + ' 个盒子'}}</view>
+  </view>
+
   <view class="item-list main-item-list" wx:if="{{isRecentMode && recentItems.length}}">
-    <view class="item-row" wx:for="{{recentItems}}" wx:key="id" bindtap="goItemDetail" data-id="{{item.id}}">
+    <view class="item-row home-item-row" wx:for="{{recentItems}}" wx:key="id" bindtap="goItemDetail" data-id="{{item.id}}">
       <view class="thumb">
         <image wx:if="{{item.imageUrl}}" src="{{item.imageUrl}}" mode="aspectFill" />
         <text wx:else>{{item.initial}}</text>
       </view>
       <view class="item-main">
-        <view class="item-title">{{item.name}}</view>
-        <view class="item-meta">{{item.locationPath}}</view>
-        <view class="item-meta">数量 {{item.quantity || 1}} · 更新 {{item.updatedLabel}}</view>
+        <view class="home-item-top">
+          <view class="item-title">{{item.name}}</view>
+          <view class="qty-badge">×{{item.quantity || 1}}</view>
+        </view>
+        <view class="home-item-loc">
+          <view class="app-icon app-icon--place app-icon--sm app-icon--muted"></view>
+          <text>{{item.locationPath || '未分配位置'}}</text>
+        </view>
+        <view class="home-item-foot">
+          <view class="home-item-tags" wx:if="{{item.tags && item.tags.length}}">
+            <text class="mini-tag" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this" wx:if="{{index < 2}}">{{tag}}</text>
+          </view>
+          <text class="home-item-time">{{item.updatedLabel}}</text>
+        </view>
       </view>
     </view>
   </view>
@@ -62,24 +105,30 @@
         <text wx:else>{{item.initial}}</text>
       </view>
       <view class="box-main">
-        <view>
-          <view class="box-title">{{item.name}}</view>
+        <view class="box-top">
+          <view class="box-title-row">
+            <view class="box-title">{{item.name}}</view>
+            <view class="app-icon app-icon--arrow app-icon--sm app-icon--muted"></view>
+          </view>
           <view class="box-location">
             <view class="app-icon app-icon--place app-icon--sm app-icon--muted"></view>
             <text>{{item.path}}</text>
           </view>
+          <view class="box-tags" wx:if="{{item.tags && item.tags.length}}">
+            <text class="mini-tag" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this" wx:if="{{index < 3}}">{{tag}}</text>
+          </view>
         </view>
         <view class="box-foot">
           <text class="box-count">{{item.itemCount || 0}} 件物品</text>
-          <text class="box-updated">更新：{{item.updatedLabel}}</text>
+          <text class="box-updated">更新于 {{item.updatedLabel}}</text>
         </view>
       </view>
     </view>
   </view>
 
   <view class="empty home-empty" wx:else>
-    <view class="empty-title">{{isRecentMode ? '还没有最近物品' : (allBoxCards.length ? '没有匹配的盒子' : '还没有盒子')}}</view>
-    <view>{{isRecentMode ? '保存物品后会显示在这里。' : (allBoxCards.length ? '换个筛选条件试试。' : '可以先直接添加物品，之后再整理到盒子里。')}}</view>
+    <view class="empty-title">{{isRecentMode ? '还没有最近物品' : (allBoxCards.length ? '当前筛选下没有盒子' : '还没有收纳盒')}}</view>
+    <view>{{isRecentMode ? '添加或更新物品后会出现在这里。' : (allBoxCards.length ? '试试切换其他房间或点击全部查看。' : '点击右下角“+”创建你的第一个收纳盒。')}}</view>
   </view>
 
   <view class="home-fab" bindtap="goNewItem">

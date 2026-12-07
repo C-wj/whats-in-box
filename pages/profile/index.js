@@ -9,6 +9,7 @@ const {
 
 Page({
   data: {
+    nav: {},
     form: {
       profileName: '',
       profileMeta: '',
@@ -18,7 +19,10 @@ Page({
 
   async onLoad() {
     const localProfile = getProfile();
-    this.setData({ form: localProfile });
+    this.setData({
+      nav: getApp().globalData.nav || {},
+      form: localProfile,
+    });
     try {
       const payload = await api.getProfile();
       const remoteProfile = normalizeProfile(payload.profile || payload.data || payload);

@@ -1,5 +1,6 @@
 const api = require('../../utils/api');
 const { flattenLocations, normalizeItem, unwrapList } = require('../../utils/format');
+const { buildQrUrl, drawQrCode } = require('../../utils/qrcode');
 
 function isDifferentLocation(item, location) {
   return Boolean(location && location.id) && Number(location.id) !== Number(item.locationId);
@@ -22,6 +23,8 @@ Page({
     selectedLocation: {},
     canMove: false,
     isMoving: false,
+    qrVisible: false,
+    qrCode: '',
   },
 
   onLoad(options) {
@@ -109,6 +112,26 @@ Page({
   editItem() {
     wx.navigateTo({ url: `/pages/item-form/index?id=${this.data.id}` });
   },
+
+  showQr() {
+    const item = this.data.item || {};
+    const qrCode = buildQrUrl('item', item.id || this.data.id);
+    this.setData({ qrVisible: true, qrCode });
+    setTimeout(() => drawQrCode(this, 'itemQrCanvas', qrCode, 240), 50);
+  },
+
+  hideQr() {
+    this.setData({ qrVisible: false });
+  },
+
+  copyQr() {
+    wx.setClipboardData({
+      data: this.data.qrCode,
+      success: () => wx.showToast({ title: '已复制扫码内容', icon: 'success' }),
+    });
+  },
+
+  noop() {},
 
   deleteItem() {
     wx.showModal({

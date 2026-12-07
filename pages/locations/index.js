@@ -70,7 +70,7 @@ function buildLocationTree(locations) {
       Object.assign({}, location, {
         depth,
         visualLevel,
-        visualIndent: Math.min(depth - 1, 3) * 34,
+        visualIndent: Math.min(depth - 1, 3) * 26,
         typeIconClass: typeIconClasses[location.type] || 'app-icon--place',
         typeCardClass: typeCardClasses[location.type] || 'space-card--place',
         pathSegments,
@@ -91,12 +91,15 @@ Page({
   data: {
     activeFilter: 'all',
     filters,
+    nav: {},
     navPaddingStyle: '',
     cards: [
       { label: '盒子', value: 0 },
       { label: '物品', value: 0 },
       { label: '标签', value: 0 },
       { label: '待确认', value: 0 },
+      { label: '即将过期', value: 0 },
+      { label: '已过期', value: 0 },
     ],
     distribution: [],
     locations: [],
@@ -105,7 +108,10 @@ Page({
   },
 
   onShow() {
-    this.setData({ navPaddingStyle: this.buildNavPaddingStyle() });
+    this.setData({
+      nav: getApp().globalData.nav || {},
+      navPaddingStyle: this.buildNavPaddingStyle(),
+    });
     this.loadStats();
     this.loadLocations();
   },
@@ -125,6 +131,8 @@ Page({
           { label: '物品', value: summary.itemCount || 0 },
           { label: '标签', value: summary.labelCount || 0 },
           { label: '待确认', value: summary.pendingCount || 0 },
+          { label: '即将过期', value: summary.expiringCount || 0 },
+          { label: '已过期', value: summary.expiredCount || 0 },
         ],
         distribution: summary.locationDistribution || [],
       });
@@ -135,6 +143,8 @@ Page({
           { label: '物品', value: 0 },
           { label: '标签', value: 0 },
           { label: '待确认', value: 0 },
+          { label: '即将过期', value: 0 },
+          { label: '已过期', value: 0 },
         ],
         distribution: [],
       });
@@ -229,6 +239,15 @@ Page({
         }
       },
     });
+  },
+
+  goTags() {
+    wx.navigateTo({ url: '/pages/tags/index' });
+  },
+
+  goReminders(event) {
+    const status = event.currentTarget.dataset.status || 'upcoming';
+    wx.navigateTo({ url: `/pages/reminders/index?status=${status}` });
   },
 
   goHome() {

@@ -1,9 +1,11 @@
 const api = require('../../utils/api');
+const { resolveQrTarget } = require('../../utils/qrcode');
 
 Page({
   data: {
     scanning: false,
     nav: {},
+    statusText: '扫描本系统盒子或物品二维码',
   },
 
   onLoad() {
@@ -39,7 +41,7 @@ Page({
       return;
     }
 
-    this.setData({ scanning: true });
+    this.setData({ scanning: true, statusText: '正在打开相机' });
     wx.scanCode({
       onlyFromCamera,
       scanType: ['qrCode', 'barCode'],
@@ -49,8 +51,11 @@ Page({
       fail: (error) => {
         const message = error && error.errMsg ? error.errMsg : '';
         if (message.indexOf('cancel') === -1) {
+          this.setData({ statusText: '相机不可用，请检查权限后重试' });
           wx.showToast({ title: '无法打开相机', icon: 'none' });
+          return;
         }
+        this.setData({ statusText: '已取消扫描，点击重新扫描' });
       },
       complete: () => {
         this.setData({ scanning: false });
@@ -61,7 +66,15 @@ Page({
   async handleScanResult(code) {
     const value = (code || '').trim();
     if (!value) {
+      this.setData({ statusText: '未识别到内容，请重新扫描' });
       wx.showToast({ title: '未识别到内容', icon: 'none' });
+      return;
+    }
+
+    this.setData({ statusText: '已识别，正在定位' });
+    const localTarget = resolveQrTarget(value);
+    if (localTarget) {
+      this.navigateToTarget(localTarget);
       return;
     }
 
@@ -70,14 +83,25 @@ Page({
       const resolved = await api.resolveScanCode(value);
       wx.hideLoading();
       if (resolved && resolved.target) {
-        wx.navigateTo({ url: resolved.target });
+        this.navigateToTarget(resolved.target);
         return;
       }
       this.showUnsupportedCode(value);
     } catch (error) {
       wx.hideLoading();
+      this.setData({ statusText: '未识别到系统二维码' });
       this.showUnsupportedCode(value);
     }
+  },
+
+  navigateToTarget(target) {
+    wx.navigateTo({
+      url: target,
+      fail: () => {
+        this.setData({ statusText: '跳转失败，请重新扫描' });
+        wx.showToast({ title: '跳转失败', icon: 'none' });
+      },
+    });
   },
 
   showUnsupportedCode(code) {

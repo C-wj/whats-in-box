@@ -6,6 +6,8 @@
     "pages/location-form/index",
     "pages/location-detail/index",
     "pages/profile/index",
+    "pages/tags/index",
+    "pages/reminders/index",
     "pages/withdraw/index",
     "pages/item-form/index",
     "pages/item-detail/index",
@@ -15,7 +17,7 @@
   "window": {
     "navigationStyle": "custom",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#F3FCF0",
+    "backgroundColor": "#F4F6F5",
     "backgroundTextStyle": "dark"
   },
   "style": "v2",

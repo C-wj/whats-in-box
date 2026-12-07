@@ -92,6 +92,7 @@ function inferChildType(parent) {
 Page({
   data: {
     id: '',
+    nav: {},
     isEdit: false,
     locations: [],
     typeOptions,
@@ -112,7 +113,11 @@ Page({
 
   async onLoad(options) {
     const id = options.id || '';
-    this.setData({ id, isEdit: !!id });
+    this.setData({
+      nav: getApp().globalData.nav || {},
+      id,
+      isEdit: !!id,
+    });
     await this.loadLocations();
 
     if (id) {

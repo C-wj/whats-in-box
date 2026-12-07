@@ -1,18 +1,19 @@
-<view class="page page--plain">
-  <view class="form-topbar">
-    <view class="form-back" bindtap="goBack">
-      <view class="app-icon app-icon--back"></view>
+<view class="page form-page">
+  <view class="sub-topbar" style="{{nav.subTopbarStyle}}">
+    <view class="nav-circle-btn" bindtap="goBack">
+      <view class="app-icon app-icon--back app-icon--dark"></view>
     </view>
-    <view class="form-title">{{isEdit ? '编辑位置' : '新增位置'}}</view>
-    <view class="form-spacer"></view>
+    <view class="sub-topbar__title">{{isEdit ? '编辑位置' : '新增位置'}}</view>
+    <view></view>
   </view>
 
   <view class="location-form-card">
     <view class="box-field">
       <view class="field-line">
         <text>位置名称</text>
+        <text class="required">必填</text>
       </view>
-      <input class="box-input" value="{{form.name}}" placeholder="例如：客厅、电视柜、冬季收纳盒" bindinput="onNameInput" />
+      <input class="box-input" value="{{form.name}}" placeholder="例如：客厅、电视柜、冬季收纳盒" placeholder-style="color:#8b9791;" bindinput="onNameInput" />
     </view>
 
     <view class="box-field">
@@ -22,7 +23,7 @@
       <picker mode="selector" range="{{typeNames}}" value="{{typeIndex}}" bindchange="onTypeChange">
         <view class="box-picker">
           <text>{{typeNames[typeIndex]}}</text>
-          <view class="picker-arrow app-icon app-icon--caret app-icon--muted"></view>
+          <view class="app-icon app-icon--caret app-icon--sm app-icon--muted"></view>
         </view>
       </picker>
     </view>
@@ -34,9 +35,11 @@
       </view>
       <picker mode="selector" range="{{parentNames}}" value="{{parentIndex}}" bindchange="onParentChange">
         <view class="box-picker">
-          <view class="picker-pin app-icon app-icon--place app-icon--sm"></view>
-          <text>{{parentNames[parentIndex]}}</text>
-          <view class="picker-arrow app-icon app-icon--caret app-icon--muted"></view>
+          <view class="picker-left">
+            <view class="app-icon app-icon--place app-icon--sm"></view>
+            <text class="picker-text">{{parentNames[parentIndex]}}</text>
+          </view>
+          <view class="app-icon app-icon--caret app-icon--sm app-icon--muted"></view>
         </view>
       </picker>
     </view>
@@ -46,21 +49,19 @@
         <image wx:if="{{form.coverUrl}}" src="{{form.coverUrl}}" mode="aspectFill" />
         <block wx:else>
           <view class="cover-icon">
-            <view class="app-icon app-icon--box app-icon--lg"></view>
+            <view class="app-icon app-icon--photo app-icon--lg"></view>
           </view>
           <view class="cover-title">上传盒子封面</view>
-          <view class="cover-sub">盒子类型可设置封面图</view>
+          <view class="cover-sub">方便在首页快速辨认这个收纳盒</view>
         </block>
       </view>
 
       <view class="box-field">
         <view class="field-line">
           <text>盒子标签</text>
-          <text class="optional">选填</text>
+          <text class="optional">选填，逗号分隔</text>
         </view>
-        <view class="tag-input-card">
-          <input class="tag-input" value="{{form.tagsText}}" placeholder="用逗号分隔，例如：季节，衣物" bindinput="onTagsInput" />
-        </view>
+        <input class="box-input" value="{{form.tagsText}}" placeholder="例如：季节，衣物" placeholder-style="color:#8b9791;" bindinput="onTagsInput" />
       </view>
     </block>
   </view>

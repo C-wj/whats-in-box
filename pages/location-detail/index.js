@@ -1,5 +1,6 @@
 const api = require('../../utils/api');
-const { buildAssetUrl, normalizeItem, unwrapList } = require('../../utils/format');
+const { buildAssetUrl, formatDate, normalizeItem, unwrapList } = require('../../utils/format');
+const { buildQrUrl, drawQrCode } = require('../../utils/qrcode');
 
 Page({
   data: {
@@ -12,6 +13,8 @@ Page({
     items: [],
     children: [],
     logs: [],
+    qrVisible: false,
+    qrCode: '',
   },
 
   onLoad(options) {
@@ -39,6 +42,9 @@ Page({
       const current = payload.location || payload.data || payload;
       const items = unwrapList(payload, ['items']).map(normalizeItem);
       const children = unwrapList(payload, ['children']);
+      const detailUpdatedLabel = current.detailUpdatedLabel || current.updatedLabel || formatDate(
+        current.updatedAt || current.updated_at || current.createdAt || current.created_at,
+      );
       const logs = unwrapList(payload, ['logs']).map((log) => ({
         id: log.id,
         date: log.createdAt ? log.createdAt.slice(0, 16).replace('T', ' ') : '刚刚',
@@ -53,12 +59,12 @@ Page({
             tags: [],
             itemCount: items.length,
             heroUrl: '',
-            detailUpdatedLabel: '刚刚',
           },
           current,
           {
             coverUrl: buildAssetUrl(current.coverUrl || ''),
             heroUrl: buildAssetUrl(current.coverUrl || current.heroUrl || ''),
+            detailUpdatedLabel,
           },
         ),
         children,
@@ -94,6 +100,26 @@ Page({
   editBox() {
     wx.navigateTo({ url: `/pages/location-form/index?id=${this.data.id}` });
   },
+
+  showQr() {
+    const box = this.data.box || {};
+    const qrCode = buildQrUrl('location', box.id || this.data.id);
+    this.setData({ qrVisible: true, qrCode });
+    setTimeout(() => drawQrCode(this, 'locationQrCanvas', qrCode, 240), 50);
+  },
+
+  hideQr() {
+    this.setData({ qrVisible: false });
+  },
+
+  copyQr() {
+    wx.setClipboardData({
+      data: this.data.qrCode,
+      success: () => wx.showToast({ title: '已复制扫码内容', icon: 'success' }),
+    });
+  },
+
+  noop() {},
 
   goChild(event) {
     const { id, name, path } = event.currentTarget.dataset;

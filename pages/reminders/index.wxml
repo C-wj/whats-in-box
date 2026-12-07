@@ -1,0 +1,50 @@
+<view class="page reminders-page">
+  <view class="sub-topbar" style="{{nav.subTopbarStyle}}">
+    <view class="nav-circle-btn" bindtap="goBack">
+      <view class="app-icon app-icon--back app-icon--dark"></view>
+    </view>
+    <view class="sub-topbar__title">过期提醒</view>
+    <view></view>
+  </view>
+
+  <view class="reminder-filters">
+    <view
+      wx:for="{{filters}}"
+      wx:key="key"
+      class="chip {{activeStatus === item.key ? 'chip--active' : ''}}"
+      bindtap="onFilterTap"
+      data-key="{{item.key}}"
+    >
+      {{item.name}}
+    </view>
+  </view>
+
+  <view class="reminder-list" wx:if="{{items.length}}">
+    <view class="reminder-card card" wx:for="{{items}}" wx:key="id" bindtap="goItemDetail" data-id="{{item.id}}">
+      <view class="reminder-thumb">
+        <image wx:if="{{item.imageUrl}}" src="{{item.imageUrl}}" mode="aspectFill" />
+        <text wx:else>{{item.initial}}</text>
+      </view>
+      <view class="reminder-main">
+        <view class="reminder-top">
+          <view class="reminder-title">{{item.name}}</view>
+          <view class="reminder-count">×{{item.quantity}}</view>
+        </view>
+        <view class="reminder-meta">{{item.locationPath || '未分配位置'}}</view>
+        <view class="reminder-badge {{activeStatus === 'expired' ? 'reminder-badge--expired' : ''}}">
+          到期：{{item.expireLabel}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:elif="{{loading}}">
+    <view class="empty-title">正在加载提醒</view>
+    <view>请稍候...</view>
+  </view>
+
+  <view class="empty" wx:else>
+    <view class="empty-title">暂无过期提醒</view>
+    <view>给物品设置过期时间后，临期和已过期物品会在这里集中提醒。</view>
+  </view>
+</view>

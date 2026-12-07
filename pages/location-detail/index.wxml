@@ -1,23 +1,28 @@
 <view class="box-detail-page">
-  <view class="detail-nav" style="{{nav.centerTopbarStyle}}">
+  <view class="detail-nav" style="{{nav.subTopbarStyle}}">
     <view class="detail-nav__btn" bindtap="goBack">
-      <view class="app-icon app-icon--back"></view>
+      <view class="app-icon app-icon--back app-icon--dark"></view>
     </view>
-    <view class="detail-nav__title">箱里有什么</view>
-    <view class="detail-nav__btn">
-      <view class="app-icon app-icon--menu app-icon--muted"></view>
+    <view class="detail-nav__title">{{box.detailTitle || box.name || name}}</view>
+    <view class="detail-nav__btn" bindtap="showQr">
+      <view class="app-icon app-icon--qr app-icon--dark"></view>
     </view>
   </view>
 
   <view class="box-hero" style="{{heroOffsetStyle}}">
     <image wx:if="{{box.heroUrl || box.coverUrl}}" src="{{box.heroUrl || box.coverUrl}}" mode="aspectFill" />
-    <view wx:else class="box-hero__fallback">箱里有什么</view>
+    <view wx:else class="box-hero__fallback">
+      <view class="box-hero__badge">
+        <view class="app-icon app-icon--box app-icon--light app-icon--lg"></view>
+      </view>
+      <text>{{box.detailTitle || box.name || name}}</text>
+    </view>
     <view class="box-hero__shade"></view>
   </view>
 
   <view class="box-info-card">
     <view class="box-info-head">
-      <view>
+      <view class="box-info-copy">
         <view class="box-info-title">{{box.detailTitle || box.name || name}}</view>
         <view class="box-info-location">
           <view class="app-icon app-icon--place app-icon--sm app-icon--muted"></view>
@@ -34,20 +39,21 @@
     <view class="box-metrics">
       <view class="box-metric">
         <view class="metric-icon">
-          <view class="app-icon app-icon--item"></view>
+          <view class="app-icon app-icon--item app-icon--sm"></view>
         </view>
         <view>
-          <view class="metric-small">物品</view>
-          <view class="metric-big">{{box.detailItemCount || box.itemCount || items.length}}</view>
+          <view class="metric-small">盒内物品</view>
+          <view class="metric-big">{{box.detailItemCount || box.itemCount || items.length}} 件</view>
         </view>
       </view>
+      <view class="box-metric-divider"></view>
       <view class="box-metric">
         <view class="metric-icon metric-icon--blue">
-          <view class="app-icon app-icon--refresh app-icon--blue"></view>
+          <view class="app-icon app-icon--refresh app-icon--sm app-icon--blue"></view>
         </view>
         <view>
-          <view class="metric-small">更新</view>
-          <view class="metric-big">{{box.detailUpdatedLabel || box.updatedLabel || '2天前'}}</view>
+          <view class="metric-small">最近更新</view>
+          <view class="metric-big">{{box.detailUpdatedLabel || box.updatedLabel || '刚刚'}}</view>
         </view>
       </view>
     </view>
@@ -56,10 +62,16 @@
   <view class="section child-section" wx:if="{{children.length}}">
     <view class="section-head">
       <view class="section-title">子位置</view>
-      <view class="section-action">{{children.length}}</view>
+      <view class="section-meta">{{children.length}} 个</view>
     </view>
     <view class="child-grid">
-      <view class="soft-card child-card" wx:for="{{children}}" wx:key="id" bindtap="goChild" data-id="{{item.id}}" data-name="{{item.name}}" data-path="{{item.path}}">
+      <view class="child-card" wx:for="{{children}}" wx:key="id" bindtap="goChild" data-id="{{item.id}}" data-name="{{item.name}}" data-path="{{item.path}}">
+        <view class="child-card__head">
+          <view class="child-card__icon">
+            <view class="app-icon app-icon--box app-icon--sm"></view>
+          </view>
+          <view class="app-icon app-icon--arrow app-icon--sm app-icon--muted"></view>
+        </view>
         <view class="child-card__name">{{item.name}}</view>
         <view class="child-card__meta">{{item.itemCount || 0}} 件物品</view>
       </view>
@@ -68,15 +80,15 @@
 
   <view class="detail-section">
     <view class="contents-head">
-      <view class="contents-title">盒内物品</view>
+      <view class="contents-title">盒内物品 <text class="contents-count">({{items.length}})</text></view>
       <view class="contents-actions">
         <view class="contents-withdraw" bindtap="goWithdraw">
           <view class="app-icon app-icon--minus app-icon--sm app-icon--blue"></view>
           <text>取出</text>
         </view>
         <view class="contents-add" bindtap="goNewItem">
-          <view class="app-icon app-icon--add app-icon--sm"></view>
-          <text>添加物品</text>
+          <view class="app-icon app-icon--add app-icon--sm app-icon--light"></view>
+          <text>添加</text>
         </view>
       </view>
     </view>
@@ -89,41 +101,52 @@
         </view>
         <view class="detail-item__copy">
           <view class="detail-item__title">{{item.name}}</view>
-          <view class="detail-item__meta">{{item.note}}</view>
+          <view class="detail-item__meta">{{item.note || '暂无备注'}}</view>
         </view>
         <view class="detail-item__side">
-          <view>数量：{{item.quantity}}</view>
-          <view class="chevron app-icon app-icon--arrow app-icon--muted"></view>
+          <view class="detail-item__qty">×{{item.quantity}}</view>
+          <view class="app-icon app-icon--arrow app-icon--sm app-icon--muted"></view>
         </view>
       </view>
     </view>
 
     <view class="empty" wx:else>
       <view class="empty-title">这个盒子还是空的</view>
-      <view>先添加第一件物品到这个收纳盒。</view>
+      <view>点击下方按钮添加第一件物品到当前收纳盒。</view>
       <button class="primary-btn empty-btn" bindtap="goNewItem">添加物品</button>
     </view>
   </view>
 
   <view class="history-section">
-    <view class="contents-title">记录</view>
-    <view class="timeline" wx:if="{{logs.length}}">
-      <view
-        class="timeline-row {{index === 0 ? 'timeline-row--active' : ''}}"
-        wx:for="{{logs}}"
-        wx:key="id"
-      >
-        <view class="timeline-dot"></view>
-        <view>
-          <view class="timeline-date">{{item.date}}</view>
-          <view class="timeline-copy">{{item.copy}}</view>
+    <view class="contents-title history-title">操作记录</view>
+    <view class="timeline-card" wx:if="{{logs.length}}">
+      <view class="timeline">
+        <view
+          class="timeline-row {{index === 0 ? 'timeline-row--active' : ''}}"
+          wx:for="{{logs}}"
+          wx:key="id"
+        >
+          <view class="timeline-dot"></view>
+          <view class="timeline-body">
+            <view class="timeline-copy">{{item.copy}}</view>
+            <view class="timeline-date">{{item.date}}</view>
+          </view>
         </view>
       </view>
     </view>
     <view class="empty" wx:else>暂无操作记录</view>
   </view>
 
-  <view class="detail-fab" bindtap="goNewItem">
-    <view class="app-icon app-icon--add app-icon--light app-icon--lg"></view>
+  <view class="qr-mask" wx:if="{{qrVisible}}" bindtap="hideQr">
+    <view class="qr-card" catchtap="noop">
+      <view class="qr-title">盒子二维码</view>
+      <view class="qr-sub">扫码后直接打开“{{box.detailTitle || box.name || name}}”</view>
+      <canvas class="qr-canvas" canvas-id="locationQrCanvas"></canvas>
+      <view class="qr-code-text">{{qrCode}}</view>
+      <view class="qr-actions">
+        <button class="qr-btn" bindtap="copyQr">复制内容</button>
+        <button class="qr-btn qr-btn--primary" bindtap="hideQr">完成</button>
+      </view>
+    </view>
   </view>
 </view>

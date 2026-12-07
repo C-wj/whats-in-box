@@ -1,12 +1,10 @@
 <view class="withdraw-page">
-  <view class="withdraw-topbar" style="{{nav.centerTopbarStyle}}">
+  <view class="withdraw-topbar" style="{{nav.subTopbarStyle}}">
     <view class="withdraw-topbar__btn" bindtap="goBack">
-      <view class="app-icon app-icon--back"></view>
+      <view class="app-icon app-icon--back app-icon--dark"></view>
     </view>
     <view class="withdraw-topbar__title">取出物品</view>
-    <view class="withdraw-topbar__more">
-      <view class="app-icon app-icon--menu app-icon--muted"></view>
-    </view>
+    <view class="withdraw-topbar__spacer"></view>
   </view>
 
   <view class="withdraw-body">
@@ -24,12 +22,12 @@
     </view>
 
     <view class="withdraw-section-head">
-      <view class="withdraw-section-title">选择物品</view>
-      <view class="withdraw-section-count">共 {{totalCount}} 件物品</view>
+      <view class="withdraw-section-title">选择要取出的物品</view>
+      <view class="withdraw-section-count">共 {{totalCount}} 件库存</view>
     </view>
 
     <view class="withdraw-list" wx:if="{{items.length}}">
-      <view class="withdraw-item" wx:for="{{items}}" wx:key="id" bindtap="toggleItem" data-index="{{index}}">
+      <view class="withdraw-item {{item.selectedQuantity > 0 ? 'withdraw-item--selected' : ''}}" wx:for="{{items}}" wx:key="id" bindtap="toggleItem" data-index="{{index}}">
         <view class="withdraw-check {{item.selectedQuantity > 0 ? 'withdraw-check--active' : ''}}">
           <view wx:if="{{item.selectedQuantity > 0}}" class="app-icon app-icon--check app-icon--light app-icon--sm"></view>
         </view>
@@ -39,15 +37,15 @@
         </view>
         <view class="withdraw-item-copy">
           <view class="withdraw-item-name">{{item.name}}</view>
-          <view class="withdraw-item-meta">盒内：{{item.quantity}}</view>
+          <view class="withdraw-item-meta">当前库存：{{item.quantity}}</view>
         </view>
         <view class="withdraw-counter" catchtap="noop">
           <view class="counter-btn" catchtap="decrease" data-index="{{index}}">
-            <view class="app-icon app-icon--minus app-icon--sm app-icon--muted"></view>
+            <view class="app-icon app-icon--minus app-icon--sm app-icon--dark"></view>
           </view>
           <view class="counter-value">{{item.selectedQuantity}}</view>
-          <view class="counter-btn" catchtap="increase" data-index="{{index}}">
-            <view class="app-icon app-icon--add app-icon--sm app-icon--muted"></view>
+          <view class="counter-btn counter-btn--plus" catchtap="increase" data-index="{{index}}">
+            <view class="app-icon app-icon--add app-icon--sm"></view>
           </view>
         </view>
       </view>
@@ -55,20 +53,20 @@
 
     <view class="empty withdraw-empty" wx:else>
       <view class="empty-title">暂无可取出的物品</view>
-      <view>这个盒子当前没有可选择的物品。</view>
+      <view>当前收纳盒内没有库存物品。</view>
     </view>
   </view>
 
   <view class="withdraw-footer">
-    <view>
-      <view class="withdraw-footer-label">已选物品</view>
-      <view class="withdraw-footer-title">已选：{{selectedTotal}} 件</view>
-    </view>
-    <view class="withdraw-clear" bindtap="clearAll">清空</view>
-    <button class="withdraw-confirm" bindtap="confirmWithdraw">
-      <view class="withdraw-confirm-icon">
-        <view class="app-icon app-icon--check app-icon--light app-icon--sm"></view>
+    <view class="withdraw-footer-row">
+      <view>
+        <view class="withdraw-footer-label">本次取出</view>
+        <view class="withdraw-footer-title">已选 {{selectedKinds}} 种 · 共 {{selectedTotal}} 件</view>
       </view>
+      <view class="withdraw-clear" bindtap="clearAll">清空选择</view>
+    </view>
+    <button class="withdraw-confirm" bindtap="confirmWithdraw">
+      <view class="app-icon app-icon--check app-icon--light app-icon--sm"></view>
       <text>确认取出</text>
     </button>
   </view>

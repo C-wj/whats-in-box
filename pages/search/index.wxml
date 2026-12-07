@@ -1,45 +1,49 @@
-<view class="page page--plain">
-  <view class="topbar">
-    <view>
-      <view class="topbar__title">搜索物品</view>
-      <view class="topbar__sub">按名称、标签、位置快速定位</view>
+<view class="page search-page">
+  <view class="sub-topbar" style="{{nav.subTopbarStyle}}">
+    <view class="nav-circle-btn" bindtap="goBack">
+      <view class="app-icon app-icon--back app-icon--dark"></view>
     </view>
-    <view class="topbar__actions">
-      <button class="icon-btn" bindtap="goBack">返回</button>
-    </view>
+    <view class="sub-topbar__title">搜索</view>
+    <view></view>
   </view>
 
-  <view class="search-card card">
-    <view class="search-shell search-shell--compact">
-      <text>查</text>
-      <input
-        class="search-input"
-        placeholder="例如：数据线"
-        value="{{q}}"
-        confirm-type="search"
-        focus
-        bindinput="onInput"
-        bindconfirm="onConfirm"
-      />
-    </view>
+  <view class="search-shell search-box">
+    <view class="app-icon app-icon--search app-icon--muted"></view>
+    <input
+      class="search-input"
+      placeholder="输入物品名称、标签或位置..."
+      placeholder-style="color:#8b9791;"
+      value="{{q}}"
+      confirm-type="search"
+      focus
+      bindinput="onInput"
+      bindconfirm="onConfirm"
+    />
+    <view class="search-btn" bindtap="onConfirm">搜索</view>
   </view>
 
   <view class="section">
     <view class="section-head">
       <view class="section-title">搜索结果</view>
-      <view class="section-action">{{results.length}} 条</view>
+      <view class="section-meta">{{results.length}} 条</view>
     </view>
 
     <view class="item-list" wx:if="{{results.length}}">
-      <view class="item-row" wx:for="{{results}}" wx:key="id" bindtap="goItemDetail" data-id="{{item.id}}">
+      <view class="item-row result-row" wx:for="{{results}}" wx:key="id" bindtap="goResult" data-target="{{item.target}}">
         <view class="thumb">
-          <image wx:if="{{item.imageUrl}}" src="{{item.imageUrl}}" mode="aspectFill" />
+          <image wx:if="{{item.coverUrl}}" src="{{item.coverUrl}}" mode="aspectFill" />
           <text wx:else>{{item.initial}}</text>
         </view>
         <view class="item-main">
-          <view class="item-title">{{item.name}}</view>
-          <view class="item-meta">{{item.locationPath}}</view>
-          <view class="item-meta">数量 {{item.quantity}} · 更新 {{item.updatedLabel}}</view>
+          <view class="result-title-line">
+            <view class="item-title">{{item.title}}</view>
+            <view class="result-type {{item.type === 'location' ? 'result-type--location' : ''}}">{{item.type === 'location' ? '位置' : '物品'}}</view>
+          </view>
+          <view class="result-path" wx:if="{{item.path}}">
+            <view class="app-icon app-icon--place app-icon--sm app-icon--muted"></view>
+            <text>{{item.path}}</text>
+          </view>
+          <view class="item-meta">{{item.subtitle}} · 更新 {{item.updatedLabel}}</view>
           <view class="tag-list" wx:if="{{item.tags.length}}">
             <text class="tag" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this">{{tag}}</text>
           </view>
@@ -48,9 +52,8 @@
     </view>
 
     <view class="empty" wx:else>
-      <view class="empty-title">{{searched ? '没有找到' : '输入关键词开始搜索'}}</view>
-      <view>可以搜索“数据线”“冬季”“卧室”等关键词。</view>
+      <view class="empty-title">{{searched ? '没有找到相关结果' : '输入关键词开始搜索'}}</view>
+      <view>支持按物品名称、收纳盒名、标签或房间位置快速定位。</view>
     </view>
   </view>
 </view>
-

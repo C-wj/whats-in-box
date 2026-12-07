@@ -94,8 +94,41 @@ module.exports = {
     return request({ url: withQuery('/search/items', { q }) });
   },
 
+  searchAll(q, type, includeZero) {
+    return request({
+      url: withQuery('/search', {
+        q,
+        type: type || 'all',
+        includeZero,
+      }),
+    });
+  },
+
+  listTags() {
+    return request({ url: '/tags' });
+  },
+
+  renameTag(name, nextName) {
+    return request({
+      url: `/tags/${encodeURIComponent(name)}`,
+      method: 'PATCH',
+      data: { name: nextName },
+    });
+  },
+
+  deleteTag(name) {
+    return request({
+      url: `/tags/${encodeURIComponent(name)}`,
+      method: 'DELETE',
+    });
+  },
+
   statsSummary() {
     return request({ url: '/stats/summary' });
+  },
+
+  listReminders(query) {
+    return request({ url: withQuery('/reminders', query || {}) });
   },
 
   resolveScanCode(code) {

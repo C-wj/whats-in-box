@@ -1,84 +1,117 @@
 <view class="item-detail-page">
-  <view class="item-topbar" style="{{nav.centerTopbarStyle}}">
-    <view class="item-back" bindtap="goBack">
-      <view class="app-icon app-icon--back"></view>
+  <view class="item-topbar" style="{{nav.subTopbarStyle}}">
+    <view class="item-nav-btn" bindtap="goBack">
+      <view class="app-icon app-icon--back app-icon--dark"></view>
     </view>
     <view class="item-top-title">物品详情</view>
-    <view class="item-edit-icon" bindtap="editItem">
+    <view class="item-nav-btn" bindtap="editItem">
       <view class="app-icon app-icon--edit"></view>
     </view>
   </view>
 
   <view class="item-hero" style="{{heroOffsetStyle}}">
     <image wx:if="{{item.imageUrl}}" src="{{item.imageUrl}}" mode="aspectFill" />
-    <view wx:else class="item-hero__fallback">{{item.initial}}</view>
-    <view class="image-actions">
-      <view class="image-action">
-        <view class="app-icon app-icon--place app-icon--muted"></view>
-      </view>
-      <view class="image-action">
-        <view class="app-icon app-icon--photo app-icon--muted"></view>
-      </view>
+    <view wx:else class="item-hero__fallback">
+      <view class="item-hero__initial">{{item.initial}}</view>
+    </view>
+    <view class="hero-qr-btn" bindtap="showQr">
+      <view class="app-icon app-icon--qr app-icon--sm app-icon--dark"></view>
+      <text>二维码</text>
     </view>
   </view>
 
   <view class="item-info-card">
     <view class="item-info-head">
       <view class="item-detail-title">{{item.name}}</view>
-      <view class="qty-pill">数量：{{item.quantity}}</view>
+      <view class="qty-pill">数量 ×{{item.quantity}}</view>
     </view>
+
     <view class="stored-line">
-      <view class="app-icon app-icon--box app-icon--sm app-icon--muted"></view>
-      <text>{{item.locationPath}}</text>
+      <view class="app-icon app-icon--place app-icon--sm"></view>
+      <text>{{item.locationPath || '未分配位置'}}</text>
     </view>
+
+    <view class="item-tag-row" wx:if="{{item.tags && item.tags.length}}">
+      <text class="item-tag-chip" wx:for="{{item.tags}}" wx:key="*this">{{item}}</text>
+    </view>
+
     <view class="remarks-block">
-      <view class="remarks-label">备注</view>
+      <view class="remarks-label">备注说明</view>
       <view class="remarks-copy">{{item.note || '暂无备注'}}</view>
     </view>
   </view>
 
-  <view class="meta-grid">
-    <view class="meta-card">
-      <view class="meta-icon meta-icon--blue">
-        <view class="app-icon app-icon--refresh app-icon--blue"></view>
+  <view class="spec-card">
+    <view class="spec-row">
+      <view class="spec-left">
+        <view class="spec-icon spec-icon--blue">
+          <view class="app-icon app-icon--refresh app-icon--sm app-icon--blue"></view>
+        </view>
+        <text class="spec-label">最近更新</text>
       </view>
-      <view class="meta-label">最近更新</view>
-      <view class="meta-value">{{item.updatedLabel}}</view>
+      <view class="spec-value">{{item.updatedLabel || '刚刚'}}</view>
     </view>
-    <view class="meta-card">
-      <view class="meta-icon meta-icon--gold">
-        <view class="app-icon app-icon--tag app-icon--gold"></view>
+    <view class="spec-row">
+      <view class="spec-left">
+        <view class="spec-icon spec-icon--amber">
+          <view class="app-icon app-icon--info app-icon--sm app-icon--gold"></view>
+        </view>
+        <text class="spec-label">过期时间</text>
       </view>
-      <view class="meta-label">标签</view>
-      <view class="meta-value">{{item.tagsText || '暂无标签'}}</view>
+      <view class="spec-value {{item.expireLabel ? 'spec-value--warn' : ''}}">{{item.expireLabel || '未设置'}}</view>
+    </view>
+    <view class="spec-row">
+      <view class="spec-left">
+        <view class="spec-icon spec-icon--green">
+          <view class="app-icon app-icon--tag app-icon--sm"></view>
+        </view>
+        <text class="spec-label">标签</text>
+      </view>
+      <view class="spec-value">{{item.tagsText || '暂无标签'}}</view>
     </view>
   </view>
 
-  <picker mode="selector" range="{{locationNames}}" value="{{locationIndex}}" bindchange="onLocationChange">
-    <view class="stored-card move-target-card {{canMove ? 'move-target-card--ready' : ''}}">
-      <view class="stored-icon">
-        <view class="app-icon app-icon--box app-icon--blue"></view>
+  <view class="move-section">
+    <view class="move-section-title">快速调整位置</view>
+    <picker mode="selector" range="{{locationNames}}" value="{{locationIndex}}" bindchange="onLocationChange">
+      <view class="stored-card {{canMove ? 'stored-card--ready' : ''}}">
+        <view class="stored-icon">
+          <view class="app-icon app-icon--box app-icon--blue"></view>
+        </view>
+        <view class="stored-copy">
+          <view class="stored-label">目标位置</view>
+          <view class="stored-title">{{selectedLocation.path || item.locationPath || '请选择位置'}}</view>
+          <view class="stored-hint">{{canMove ? '已选新位置，点击下方“确认移动”生效' : '点击此处选择其他收纳盒或房间'}}</view>
+        </view>
+        <view class="app-icon app-icon--arrow app-icon--sm app-icon--muted"></view>
       </view>
-      <view class="stored-copy">
-        <view class="meta-label">移动到</view>
-        <view class="stored-title">{{selectedLocation.path || item.locationPath || '请选择位置'}}</view>
-        <view class="stored-hint">{{canMove ? '点击下方按钮确认移动' : '点这里选择新的存放位置'}}</view>
-      </view>
-      <view class="stored-arrow app-icon app-icon--arrow app-icon--muted"></view>
-    </view>
-  </picker>
+    </picker>
+  </view>
 
   <view class="bottom-actions">
     <button class="delete-btn" bindtap="deleteItem">
       <view class="app-icon app-icon--delete app-icon--danger"></view>
     </button>
     <button class="move-action {{canMove ? 'move-action--ready' : ''}}" bindtap="moveItem" loading="{{isMoving}}" disabled="{{isMoving}}">
-      <view class="app-icon app-icon--move"></view>
+      <view class="app-icon app-icon--move app-icon--sm"></view>
       <text>确认移动</text>
     </button>
     <button class="edit-action" bindtap="editItem">
-      <view class="app-icon app-icon--edit app-icon--light"></view>
+      <view class="app-icon app-icon--edit app-icon--light app-icon--sm"></view>
       <text>编辑详情</text>
     </button>
+  </view>
+
+  <view class="qr-mask" wx:if="{{qrVisible}}" bindtap="hideQr">
+    <view class="qr-card" catchtap="noop">
+      <view class="qr-title">物品二维码</view>
+      <view class="qr-sub">扫码后直接打开“{{item.name}}”</view>
+      <canvas class="qr-canvas" canvas-id="itemQrCanvas"></canvas>
+      <view class="qr-code-text">{{qrCode}}</view>
+      <view class="qr-actions">
+        <button class="qr-btn" bindtap="copyQr">复制内容</button>
+        <button class="qr-btn qr-btn--primary" bindtap="hideQr">完成</button>
+      </view>
+    </view>
   </view>
 </view>

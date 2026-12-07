@@ -50,9 +50,59 @@ function formatDate(value) {
     return value;
   }
 
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const minuteMs = 60 * 1000;
+  const hourMs = 60 * minuteMs;
+  const dayMs = 24 * hourMs;
+  if (Math.abs(diffMs) < minuteMs) {
+    return '刚刚';
+  }
+  if (diffMs > 0 && diffMs < hourMs) {
+    return `${Math.floor(diffMs / minuteMs)}分钟前`;
+  }
+  if (diffMs > 0 && diffMs < dayMs) {
+    return `${Math.floor(diffMs / hourMs)}小时前`;
+  }
+
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const targetDay = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const dayDiff = Math.floor((today.getTime() - targetDay.getTime()) / dayMs);
+  if (dayDiff === 0) {
+    return '今天';
+  }
+  if (dayDiff === 1) {
+    return '昨天';
+  }
+  if (dayDiff > 1 && dayDiff < 7) {
+    return `${dayDiff}天前`;
+  }
+  if (dayDiff >= 7 && dayDiff < 30) {
+    return `${Math.floor(dayDiff / 7)}周前`;
+  }
+
   const month = `${date.getMonth() + 1}`.padStart(2, '0');
   const day = `${date.getDate()}`.padStart(2, '0');
+  if (date.getFullYear() !== now.getFullYear()) {
+    return `${date.getFullYear()}-${month}-${day}`;
+  }
   return `${month}-${day}`;
+}
+
+function formatFullDate(value) {
+  if (!value) {
+    return '';
+  }
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return String(value).slice(0, 10);
+  }
+
+  const year = date.getFullYear();
+  const month = `${date.getMonth() + 1}`.padStart(2, '0');
+  const day = `${date.getDate()}`.padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
 function normalizeItem(item) {
@@ -80,6 +130,9 @@ function normalizeItem(item) {
     tags: Array.isArray(item.tags) ? item.tags : [],
     images,
     updatedLabel: item.updatedLabel || formatDate(item.updatedAt || item.updated_at || item.createdAt || item.created_at),
+    expireAt: item.expireAt || item.expire_at || '',
+    expireLabel: formatFullDate(item.expireAt || item.expire_at),
+    scanCode: item.scanCode || item.scan_code || '',
   });
 }
 
@@ -88,5 +141,6 @@ module.exports = {
   buildAssetUrl,
   flattenLocations,
   formatDate,
+  formatFullDate,
   normalizeItem,
 };

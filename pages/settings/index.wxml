@@ -1,77 +1,121 @@
-<view class="page page--plain">
-  <view class="topbar topbar--center" style="{{nav.centerTopbarStyle}}">
-    <button class="nav-back" bindtap="goHome">
-      <view class="app-icon app-icon--back"></view>
-    </button>
-    <view class="topbar__title topbar__title--dark">箱里有什么</view>
+<view class="page settings-page">
+  <view class="topbar" style="{{nav.topbarStyle}}">
+    <view class="topbar__title">我的</view>
   </view>
 
-  <view class="profile-head" bindtap="goProfileEdit">
-    <view class="avatar-wrap">
-      <view class="avatar">{{profile.avatarText}}</view>
-      <view class="avatar-edit">
-        <view class="app-icon app-icon--edit app-icon--light app-icon--sm"></view>
-      </view>
+  <view class="profile-card card" bindtap="goProfileEdit">
+    <view class="avatar">{{profile.avatarText}}</view>
+    <view class="profile-copy">
+      <view class="profile-name">{{profile.profileName}}</view>
+      <view class="profile-meta">{{profile.profileMeta}}</view>
     </view>
-    <view class="profile-name">{{profile.profileName}}</view>
-    <view class="profile-meta">{{profile.profileMeta}}</view>
+    <view class="profile-edit-pill">编辑资料</view>
   </view>
 
-  <view class="total-card card">
-    <view>
-      <view class="stat-label">物品总数</view>
-      <view class="total-value">{{stats.itemCount}}</view>
-    </view>
-    <view class="stat-icon">
-      <view class="app-icon app-icon--item"></view>
-    </view>
-  </view>
-
-  <view class="mini-grid">
-    <view class="mini-card card" bindtap="goLocations">
-      <view class="mini-icon mini-icon--orange">
-        <view class="app-icon app-icon--box app-icon--gold"></view>
+  <view class="summary-card card">
+    <view class="summary-top" bindtap="goLocations">
+      <view>
+        <view class="summary-label">在库物品总数</view>
+        <view class="summary-total">{{stats.itemCount}}</view>
       </view>
-      <view class="mini-value">{{stats.locationCount}}</view>
-      <view class="mini-label">盒子总数</view>
-    </view>
-    <view class="mini-card card" bindtap="goLabels">
-      <view class="mini-icon mini-icon--blue">
-        <view class="app-icon app-icon--tag app-icon--blue"></view>
+      <view class="summary-badge">
+        <view class="app-icon app-icon--item app-icon--sm"></view>
+        <text>查看统计</text>
       </view>
-      <view class="mini-value">{{stats.labelCount}}</view>
-      <view class="mini-label">启用标签</view>
+    </view>
+    <view class="summary-grid">
+      <view class="summary-cell" bindtap="goLocations">
+        <view class="summary-num">{{stats.locationCount}}</view>
+        <view class="summary-cell-label">收纳盒</view>
+      </view>
+      <view class="summary-divider"></view>
+      <view class="summary-cell" bindtap="goLabels">
+        <view class="summary-num summary-num--blue">{{stats.labelCount}}</view>
+        <view class="summary-cell-label">启用标签</view>
+      </view>
+      <view class="summary-divider"></view>
+      <view class="summary-cell" bindtap="goReminders" data-status="upcoming">
+        <view class="summary-num summary-num--amber">{{stats.expiringCount}}</view>
+        <view class="summary-cell-label">即将过期</view>
+      </view>
+      <view class="summary-divider"></view>
+      <view class="summary-cell" bindtap="goReminders" data-status="expired">
+        <view class="summary-num summary-num--danger">{{stats.expiredCount}}</view>
+        <view class="summary-cell-label">已过期</view>
+      </view>
     </view>
   </view>
 
   <view class="menu-section">
-    <view class="menu-heading">管理</view>
+    <view class="menu-heading">数据与管理</view>
     <view class="menu-card card">
       <button class="menu-row" bindtap="goLocations">
-        <view class="menu-icon app-icon app-icon--stats app-icon--muted"></view>
-        <text class="menu-title">统计看板</text>
-        <view class="menu-arrow app-icon app-icon--arrow app-icon--muted"></view>
+        <view class="menu-badge menu-badge--green">
+          <view class="app-icon app-icon--stats app-icon--sm"></view>
+        </view>
+        <view class="menu-body">
+          <text class="menu-title">统计与空间管理</text>
+          <text class="menu-desc">管理家、房间、柜子与盒子</text>
+        </view>
+        <view class="app-icon app-icon--arrow app-icon--sm app-icon--muted"></view>
+      </button>
+      <button class="menu-row" bindtap="goLabels">
+        <view class="menu-badge menu-badge--blue">
+          <view class="app-icon app-icon--tag app-icon--sm app-icon--blue"></view>
+        </view>
+        <view class="menu-body">
+          <text class="menu-title">标签管理</text>
+          <text class="menu-desc">重命名、合并或清理标签</text>
+        </view>
+        <view class="app-icon app-icon--arrow app-icon--sm app-icon--muted"></view>
+      </button>
+      <button class="menu-row" bindtap="goReminders" data-status="upcoming">
+        <view class="menu-badge menu-badge--amber">
+          <view class="app-icon app-icon--info app-icon--sm app-icon--gold"></view>
+        </view>
+        <view class="menu-body">
+          <text class="menu-title">过期提醒</text>
+          <text class="menu-desc">查看 30 天内到期和已过期物品</text>
+        </view>
+        <view class="app-icon app-icon--arrow app-icon--sm app-icon--muted"></view>
       </button>
       <button class="menu-row" bindtap="exportData">
-        <view class="menu-icon app-icon app-icon--box app-icon--muted"></view>
-        <text class="menu-title">导出数据</text>
-        <view class="menu-arrow app-icon app-icon--arrow app-icon--muted"></view>
+        <view class="menu-badge menu-badge--neutral">
+          <view class="app-icon app-icon--box app-icon--sm app-icon--dark"></view>
+        </view>
+        <view class="menu-body">
+          <text class="menu-title">导出数据</text>
+          <text class="menu-desc">复制完整 JSON 备份到剪贴板</text>
+        </view>
+        <view class="app-icon app-icon--arrow app-icon--sm app-icon--muted"></view>
       </button>
     </view>
   </view>
 
   <view class="menu-section">
-    <view class="menu-heading">应用</view>
+    <view class="menu-heading">系统</view>
     <view class="menu-card card">
       <button class="menu-row" bindtap="checkHealth">
-        <view class="menu-icon app-icon app-icon--settings app-icon--muted"></view>
-        <text class="menu-title">服务状态 · {{serviceStatus}}</text>
-        <view class="menu-arrow app-icon app-icon--arrow app-icon--muted"></view>
+        <view class="menu-badge menu-badge--green">
+          <view class="app-icon app-icon--settings app-icon--sm"></view>
+        </view>
+        <view class="menu-body">
+          <text class="menu-title">服务状态</text>
+        </view>
+        <view class="status-pill {{serviceStatus === '离线' ? 'status-pill--offline' : ''}}">
+          <view class="status-dot"></view>
+          <text>{{serviceStatus}}</text>
+        </view>
+        <view class="app-icon app-icon--arrow app-icon--sm app-icon--muted"></view>
       </button>
       <button class="menu-row" bindtap="goAbout">
-        <view class="menu-icon app-icon app-icon--info app-icon--muted"></view>
-        <text class="menu-title">关于我们</text>
-        <view class="menu-arrow app-icon app-icon--arrow app-icon--muted"></view>
+        <view class="menu-badge menu-badge--neutral">
+          <view class="app-icon app-icon--info app-icon--sm app-icon--dark"></view>
+        </view>
+        <view class="menu-body">
+          <text class="menu-title">关于箱里有什么</text>
+        </view>
+        <view class="app-icon app-icon--arrow app-icon--sm app-icon--muted"></view>
       </button>
     </view>
   </view>

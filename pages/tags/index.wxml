@@ -1,0 +1,46 @@
+<view class="page tags-page">
+  <view class="sub-topbar" style="{{nav.subTopbarStyle}}">
+    <view class="nav-circle-btn" bindtap="goBack">
+      <view class="app-icon app-icon--back app-icon--dark"></view>
+    </view>
+    <view class="sub-topbar__title">标签管理</view>
+    <view></view>
+  </view>
+
+  <view class="tags-tip">改名会自动合并同名标签，删除会从对应盒子和物品中移除。</view>
+
+  <view class="edit-card card" wx:if="{{editingName}}">
+    <view class="edit-title">重命名标签：{{editingName}}</view>
+    <input class="edit-input" value="{{newName}}" placeholder="输入新的标签名" placeholder-style="color:#8b9791;" bindinput="onNewNameInput" focus />
+    <view class="edit-actions">
+      <button class="edit-btn" bindtap="cancelRename">取消</button>
+      <button class="edit-btn edit-btn--primary" bindtap="saveRename">保存更改</button>
+    </view>
+  </view>
+
+  <view class="tag-list" wx:if="{{tags.length}}">
+    <view class="tag-card card" wx:for="{{tags}}" wx:key="name">
+      <view class="tag-icon">
+        <view class="app-icon app-icon--tag app-icon--sm app-icon--blue"></view>
+      </view>
+      <view class="tag-main">
+        <view class="tag-name">{{item.name}}</view>
+        <view class="tag-meta">共 {{item.totalCount}} 次 · 物品 {{item.itemCount}} · 盒子 {{item.locationCount}}</view>
+      </view>
+      <view class="tag-actions">
+        <button class="tag-action" bindtap="startRename" data-name="{{item.name}}">改名</button>
+        <button class="tag-action tag-action--danger" bindtap="deleteTag" data-name="{{item.name}}">删除</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:elif="{{loading}}">
+    <view class="empty-title">正在加载标签</view>
+    <view>请稍候...</view>
+  </view>
+
+  <view class="empty" wx:else>
+    <view class="empty-title">还没有标签</view>
+    <view>在新增盒子或物品时填写标签后，这里会自动展示。</view>
+  </view>
+</view>

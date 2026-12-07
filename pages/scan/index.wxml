@@ -1,39 +1,43 @@
 <view class="scan-page">
   <view class="scan-bg"></view>
-  <view class="scan-dim"></view>
 
-  <view class="scan-topbar" style="{{nav.centerTopbarStyle}}">
+  <view class="scan-topbar" style="{{nav.subTopbarStyle}}">
     <view class="scan-back" bindtap="goHome">
       <view class="app-icon app-icon--back app-icon--light"></view>
     </view>
-    <view class="scan-title">箱里有什么</view>
+    <view class="scan-title">扫码定位</view>
     <view class="scan-spacer"></view>
   </view>
 
   <view class="scanner-wrap">
+    <view class="scan-badge">支持盒子与物品二维码</view>
+
     <view class="scanner-frame" bindtap="startScan">
       <view class="scan-line"></view>
       <view class="corner corner--tl"></view>
       <view class="corner corner--tr"></view>
       <view class="corner corner--bl"></view>
       <view class="corner corner--br"></view>
-      <view class="scanner-frame__tap">{{scanning ? '正在打开相机' : '点击重新扫描'}}</view>
+      <view class="scanner-center">
+        <view class="app-icon app-icon--qr app-icon--light app-icon--lg"></view>
+        <view class="scanner-frame__tap">{{scanning ? '正在唤起相机...' : '点击扫描二维码'}}</view>
+      </view>
     </view>
 
-    <view class="scan-hint" bindtap="startScan">扫描本系统盒子或物品二维码</view>
+    <view class="scan-hint" bindtap="startScan">{{statusText}}</view>
 
     <view class="scan-actions">
       <view class="scan-action" bindtap="chooseFromAlbum">
         <view class="scan-action__icon">
-          <view class="app-icon app-icon--photo app-icon--light app-icon--lg"></view>
+          <view class="app-icon app-icon--photo app-icon--light"></view>
         </view>
-        <view class="scan-action__label">相册</view>
+        <view class="scan-action__label">相册识别</view>
       </view>
       <view class="scan-action" bindtap="goManual">
         <view class="scan-action__icon">
-          <view class="app-icon app-icon--menu app-icon--light app-icon--lg"></view>
+          <view class="app-icon app-icon--search app-icon--light"></view>
         </view>
-        <view class="scan-action__label">手动</view>
+        <view class="scan-action__label">手动搜索</view>
       </view>
     </view>
   </view>

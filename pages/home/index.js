@@ -1,5 +1,5 @@
 const api = require('../../utils/api');
-const { buildAssetUrl, flattenLocations, normalizeItem, unwrapList } = require('../../utils/format');
+const { buildAssetUrl, flattenLocations, formatDate, normalizeItem, unwrapList } = require('../../utils/format');
 
 const typeLabels = {
   home: '家',
@@ -53,6 +53,7 @@ Page({
   data: {
     query: '',
     activeFilterKey: 'all',
+    activeFilterLabel: '全部收纳盒',
     filters: fixedFilters,
     allBoxCards: [],
     boxCards: [],
@@ -61,6 +62,7 @@ Page({
     locations: [],
     recentItems: [],
     stats: {
+      boxCount: 0,
       itemCount: 0,
       locationCount: 0,
     },
@@ -91,7 +93,7 @@ Page({
           typeLabel: typeLabels[location.type] || '位置',
           initial: (location.name || '盒').slice(0, 1),
           coverUrl: buildAssetUrl(location.coverUrl || location.imageUrl || ''),
-          updatedLabel: location.updatedLabel || '刚刚',
+          updatedLabel: location.updatedLabel || formatDate(location.updatedAt || location.updated_at || location.createdAt || location.created_at),
         }),
       );
       const boxCards = flatLocations.filter((location) => location.type === 'box');
@@ -108,13 +110,14 @@ Page({
         allRecentItems: items,
         locations: flatLocations,
         stats: {
+          boxCount: allBoxCards.length,
           itemCount: items.length,
           locationCount: flatLocations.length,
         },
       });
       this.applyFilter(activeFilterKey);
     } catch (error) {
-      this.setData({ allBoxCards: [], boxCards: [], allRecentItems: [], locations: [], recentItems: [], stats: { itemCount: 0, locationCount: 0 } });
+      this.setData({ allBoxCards: [], boxCards: [], allRecentItems: [], locations: [], recentItems: [], stats: { boxCount: 0, itemCount: 0, locationCount: 0 } });
       wx.showToast({ title: '后端接口不可用', icon: 'none' });
     }
   },
@@ -155,10 +158,17 @@ Page({
 
     this.setData({
       activeFilterKey: filter ? filter.key : 'all',
-      boxCards: boxCards.slice(0, 8),
+      activeFilterLabel: !filter || filter.type === 'all' ? '全部收纳盒' : `${filter.label}的盒子`,
+      boxCards,
       isRecentMode,
-      recentItems: recentItems.slice(0, 6),
+      recentItems: recentItems.slice(0, 20),
     });
+  },
+
+  noop() {},
+
+  goReminders() {
+    wx.navigateTo({ url: '/pages/reminders/index?status=upcoming' });
   },
 
   goNewItem() {

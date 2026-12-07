@@ -1,26 +1,27 @@
-<view class="page page--plain">
-  <view class="form-topbar">
-    <view class="form-back" bindtap="goBack">
-      <view class="app-icon app-icon--back"></view>
+<view class="page form-page">
+  <view class="sub-topbar" style="{{nav.subTopbarStyle}}">
+    <view class="nav-circle-btn" bindtap="goBack">
+      <view class="app-icon app-icon--back app-icon--dark"></view>
     </view>
-    <view class="form-title">编辑资料</view>
-    <view class="form-spacer"></view>
+    <view class="sub-topbar__title">编辑资料</view>
+    <view></view>
   </view>
 
-  <view class="profile-preview-card">
-    <view class="avatar-preview">{{form.avatarText}}</view>
+  <view class="profile-preview-card card">
+    <view class="avatar-preview">{{form.avatarText || '箱'}}</view>
     <view class="preview-main">
       <view class="preview-name">{{form.profileName || '我的收纳'}}</view>
-      <view class="preview-meta">{{form.profileMeta || '填写一句资料说明'}}</view>
+      <view class="preview-meta">{{form.profileMeta || '填写一句个人说明'}}</view>
     </view>
   </view>
 
-  <view class="profile-form-card">
+  <view class="profile-form-card card">
     <view class="box-field">
       <view class="field-line">
         <text>展示名称</text>
+        <text class="required">必填</text>
       </view>
-      <input class="box-input" value="{{form.profileName}}" maxlength="16" placeholder="例如：我的收纳" bindinput="onNameInput" />
+      <input class="box-input" value="{{form.profileName}}" maxlength="16" placeholder="例如：我的收纳" placeholder-style="color:#8b9791;" bindinput="onNameInput" />
     </view>
 
     <view class="box-field">
@@ -28,7 +29,7 @@
         <text>头像文字</text>
         <text class="optional">最多 2 字</text>
       </view>
-      <input class="box-input" value="{{form.avatarText}}" maxlength="2" placeholder="例如：箱" bindinput="onAvatarInput" />
+      <input class="box-input" value="{{form.avatarText}}" maxlength="2" placeholder="例如：箱" placeholder-style="color:#8b9791;" bindinput="onAvatarInput" />
     </view>
 
     <view class="box-field">
@@ -36,7 +37,7 @@
         <text>副标题</text>
         <text class="optional">选填</text>
       </view>
-      <input class="box-input" value="{{form.profileMeta}}" maxlength="28" placeholder="例如：标准方案 · 自 2023 年起" bindinput="onMetaInput" />
+      <input class="box-input" value="{{form.profileMeta}}" maxlength="28" placeholder="例如：家庭物品整理方案" placeholder-style="color:#8b9791;" bindinput="onMetaInput" />
     </view>
   </view>
 

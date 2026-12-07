@@ -34,6 +34,7 @@ App({
       navBarHeight,
       height,
       topbarStyle: `height:${height}px;padding-top:${statusBarHeight}px;padding-right:${rightSpace}px;`,
+      subTopbarStyle: `height:${height}px;padding-top:${statusBarHeight}px;padding-right:${rightSpace}px;`,
       centerTopbarStyle: `height:${height}px;padding-top:${statusBarHeight}px;padding-left:${rightSpace}px;padding-right:${rightSpace}px;`,
     };
   },

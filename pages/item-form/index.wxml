@@ -1,51 +1,54 @@
-<view class="page page--plain">
+<view class="page form-page">
   <block wx:if="{{isBoxMode}}">
-    <view class="form-topbar">
-      <view class="form-back" bindtap="goBack">
-        <view class="app-icon app-icon--back"></view>
+    <view class="sub-topbar" style="{{nav.subTopbarStyle}}">
+      <view class="nav-circle-btn" bindtap="goBack">
+        <view class="app-icon app-icon--back app-icon--dark"></view>
       </view>
-      <view class="form-title">{{id ? '编辑盒子' : '新增盒子'}}</view>
-      <view class="form-spacer"></view>
+      <view class="sub-topbar__title">{{id ? '编辑盒子' : '新增盒子'}}</view>
+      <view></view>
     </view>
 
     <view class="cover-upload" bindtap="chooseCover">
       <image wx:if="{{boxForm.coverUrl}}" src="{{boxForm.coverUrl}}" mode="aspectFill" />
       <block wx:else>
         <view class="cover-icon">
-          <view class="app-icon app-icon--box app-icon--lg"></view>
+          <view class="app-icon app-icon--photo app-icon--lg"></view>
         </view>
-        <view class="cover-title">上传封面照片</view>
-        <view class="cover-sub">支持图片上传，最大 5 兆</view>
+        <view class="cover-title">上传盒子封面照片</view>
+        <view class="cover-sub">支持拍照或相册选择，最大 5MB</view>
       </block>
     </view>
 
-    <view class="box-field">
-      <view class="field-line">
-        <text>盒子名称</text>
-      </view>
-      <input class="box-input" value="{{boxForm.name}}" placeholder="例如：夏季露营装备" bindinput="onBoxNameInput" />
-    </view>
-
-    <view class="box-field">
-      <view class="field-line">
-        <text>存放位置</text>
-      </view>
-      <picker mode="selector" range="{{locationNames}}" value="{{locationIndex}}" bindchange="onLocationChange">
-        <view class="box-picker">
-          <view class="picker-pin app-icon app-icon--place app-icon--sm"></view>
-          <text>{{selectedLocation.path || '不设置父级位置'}}</text>
-          <view class="picker-arrow app-icon app-icon--caret app-icon--muted"></view>
+    <view class="form-card">
+      <view class="box-field">
+        <view class="field-line">
+          <text>盒子名称</text>
+          <text class="required">必填</text>
         </view>
-      </picker>
-    </view>
-
-    <view class="box-field">
-      <view class="field-line">
-        <text>标签</text>
-        <text class="optional">选填</text>
+        <input class="box-input" value="{{boxForm.name}}" placeholder="例如：夏季露营装备" placeholder-style="color:#8b9791;" bindinput="onBoxNameInput" />
       </view>
-      <view class="tag-input-card">
-        <input class="tag-input" value="{{boxForm.tagsText}}" placeholder="用逗号分隔，例如：季节，衣物" bindinput="onBoxTagsInput" />
+
+      <view class="box-field">
+        <view class="field-line">
+          <text>存放位置</text>
+        </view>
+        <picker mode="selector" range="{{locationNames}}" value="{{locationIndex}}" bindchange="onLocationChange">
+          <view class="box-picker">
+            <view class="picker-left">
+              <view class="app-icon app-icon--place app-icon--sm"></view>
+              <text class="picker-text">{{selectedLocation.path || '不设置父级位置'}}</text>
+            </view>
+            <view class="app-icon app-icon--caret app-icon--sm app-icon--muted"></view>
+          </view>
+        </picker>
+      </view>
+
+      <view class="box-field">
+        <view class="field-line">
+          <text>标签</text>
+          <text class="optional">选填</text>
+        </view>
+        <input class="box-input" value="{{boxForm.tagsText}}" placeholder="用逗号分隔，例如：季节，衣物" placeholder-style="color:#8b9791;" bindinput="onBoxTagsInput" />
       </view>
     </view>
 
@@ -55,76 +58,114 @@
         <view class="contents-count">已添加 {{boxContents.length}} 件物品</view>
       </view>
       <view class="contents-add" bindtap="addBoxItem">
-        <view class="app-icon app-icon--add app-icon--sm"></view>
+        <view class="app-icon app-icon--add app-icon--sm app-icon--light"></view>
         <text>添加物品</text>
       </view>
     </view>
 
-    <view class="form-content-list">
+    <view class="form-content-list" wx:if="{{boxContents.length}}">
       <view class="form-content-row" wx:for="{{boxContents}}" wx:key="id">
-        <image class="form-content-img" src="{{item.imageUrl}}" mode="aspectFill" />
+        <view class="form-content-thumb">
+          <image wx:if="{{item.imageUrl}}" src="{{item.imageUrl}}" mode="aspectFill" />
+          <text wx:else>{{item.initial}}</text>
+        </view>
         <view class="form-content-main">
           <view class="form-content-title">{{item.name}}</view>
           <view class="form-content-meta">数量：{{item.quantity}}</view>
         </view>
-        <view class="form-content-delete app-icon app-icon--delete app-icon--muted"></view>
       </view>
     </view>
 
     <view class="add-more-box" bindtap="addBoxItem">
-      <view class="add-more-icon app-icon app-icon--box app-icon--lg app-icon--muted"></view>
-      <view>点击继续添加盒内物品</view>
+      <view class="add-more-icon">
+        <view class="app-icon app-icon--add"></view>
+      </view>
+      <view>点击添加盒内物品</view>
     </view>
 
-    <view class="footer-actions box-footer">
+    <view class="footer-actions">
       <button class="primary-btn" bindtap="saveBox">{{id ? '保存盒子' : '创建盒子'}}</button>
     </view>
   </block>
 
   <block wx:else>
-    <view class="topbar">
-      <view>
-        <view class="topbar__title">{{id ? '编辑物品' : '新增物品'}}</view>
-        <view class="topbar__sub">名称、数量、位置、标签、备注和图片</view>
+    <view class="sub-topbar" style="{{nav.subTopbarStyle}}">
+      <view class="nav-circle-btn" bindtap="goBack">
+        <view class="app-icon app-icon--back app-icon--dark"></view>
       </view>
-      <view class="topbar__actions">
-        <button class="icon-btn" bindtap="goBack">返回</button>
-      </view>
+      <view class="sub-topbar__title">{{id ? '编辑物品' : '新增物品'}}</view>
+      <view></view>
     </view>
 
     <view class="form-card">
       <view class="field">
-        <view class="field-label">名称 *</view>
-        <input class="input" value="{{form.name}}" placeholder="例如：充电数据线" bindinput="onNameInput" />
+        <view class="field-line">
+          <text>物品名称</text>
+          <text class="required">必填</text>
+        </view>
+        <input class="input" value="{{form.name}}" placeholder="例如：充电数据线" placeholder-style="color:#8b9791;" bindinput="onNameInput" />
       </view>
 
-      <view class="field">
-        <view class="field-label">数量 *</view>
-        <input class="input" type="number" value="{{form.quantity}}" placeholder="默认 1" bindinput="onQuantityInput" />
+      <view class="field-grid">
+        <view class="field">
+          <view class="field-line">
+            <text>数量</text>
+            <text class="required">必填</text>
+          </view>
+          <input class="input" type="number" value="{{form.quantity}}" placeholder="1" bindinput="onQuantityInput" />
+        </view>
+        <view class="field">
+          <view class="field-line">
+            <text>过期时间</text>
+            <text class="optional">选填</text>
+          </view>
+          <picker mode="date" value="{{form.expireDate}}" bindchange="onExpireDateChange">
+            <view class="picker">
+              <text class="{{form.expireDate ? '' : 'picker-placeholder'}}">{{form.expireDate || '未设置'}}</text>
+              <view class="app-icon app-icon--caret app-icon--sm app-icon--muted"></view>
+            </view>
+          </picker>
+        </view>
       </view>
+      <button class="clear-date" wx:if="{{form.expireDate}}" bindtap="clearExpireDate">清空过期时间</button>
 
       <view class="field">
-        <view class="field-label">所在位置 *</view>
+        <view class="field-line">
+          <text>所在位置</text>
+          <text class="required">必填</text>
+        </view>
         <picker mode="selector" range="{{locationNames}}" value="{{locationIndex}}" bindchange="onLocationChange">
           <view class="picker">
-            <text>{{selectedLocation.path || '请选择位置'}}</text>
-            <view class="app-icon app-icon--arrow app-icon--muted"></view>
+            <view class="picker-left">
+              <view class="app-icon app-icon--place app-icon--sm"></view>
+              <text class="picker-text">{{selectedLocation.path || '请选择位置'}}</text>
+            </view>
+            <view class="app-icon app-icon--arrow app-icon--sm app-icon--muted"></view>
           </view>
         </picker>
       </view>
 
       <view class="field">
-        <view class="field-label">标签</view>
-        <input class="input" value="{{form.tagsText}}" placeholder="用逗号分隔，例如：数码，线材" bindinput="onTagsInput" />
+        <view class="field-line">
+          <text>标签</text>
+          <text class="optional">逗号分隔</text>
+        </view>
+        <input class="input" value="{{form.tagsText}}" placeholder="例如：数码，线材" placeholder-style="color:#8b9791;" bindinput="onTagsInput" />
       </view>
 
       <view class="field">
-        <view class="field-label">备注</view>
-        <textarea class="textarea" value="{{form.note}}" placeholder="补充型号、颜色、使用说明等" bindinput="onNoteInput" />
+        <view class="field-line">
+          <text>备注</text>
+          <text class="optional">选填</text>
+        </view>
+        <textarea class="textarea" value="{{form.note}}" placeholder="补充型号、颜色、使用说明等" placeholder-style="color:#8b9791;" bindinput="onNoteInput" />
       </view>
 
       <view class="field">
-        <view class="field-label">图片（最多 3 张）</view>
+        <view class="field-line">
+          <text>物品图片</text>
+          <text class="optional">最多 3 张</text>
+        </view>
         <view class="image-grid">
           <view class="image-cell" wx:for="{{form.images}}" wx:key="key">
             <image src="{{item.url || item.tempFilePath || item.filePath}}" mode="aspectFill" />

@@ -1,5 +1,11 @@
 const api = require('../../utils/api');
-const { buildAssetUrl, flattenLocations, normalizeItem, unwrapList } = require('../../utils/format');
+const {
+  buildAssetUrl,
+  flattenLocations,
+  formatFullDate,
+  normalizeItem,
+  unwrapList,
+} = require('../../utils/format');
 
 function parseTags(value) {
   return (value || '')
@@ -30,6 +36,7 @@ function normalizeFormImage(image, fallbackPath, index) {
 Page({
   data: {
     id: '',
+    nav: {},
     mode: 'item',
     isBoxMode: false,
     refreshBoxOnShow: false,
@@ -52,6 +59,7 @@ Page({
       locationId: '',
       tagsText: '',
       note: '',
+      expireDate: '',
       imageIds: [],
       images: [],
     },
@@ -60,6 +68,7 @@ Page({
   async onLoad(options) {
     const mode = options.mode === 'box' ? 'box' : 'item';
     this.setData({
+      nav: getApp().globalData.nav || {},
       mode,
       isBoxMode: mode === 'box',
     });
@@ -153,6 +162,7 @@ Page({
           locationId: item.locationId || '',
           tagsText: (item.tags || []).join('，'),
           note: item.note || '',
+          expireDate: formatFullDate(item.expireAt),
           imageIds: (item.images || []).map((image) => image.id).filter(Boolean),
           images: (item.images || []).map((image, index) => normalizeFormImage(image, '', index)),
         },
@@ -184,6 +194,14 @@ Page({
 
   onNoteInput(event) {
     this.setData({ 'form.note': event.detail.value });
+  },
+
+  onExpireDateChange(event) {
+    this.setData({ 'form.expireDate': event.detail.value });
+  },
+
+  clearExpireDate() {
+    this.setData({ 'form.expireDate': '' });
   },
 
   onLocationChange(event) {
@@ -365,6 +383,7 @@ Page({
       locationId: Number(form.locationId),
       tags: parseTags(form.tagsText),
       note: form.note.trim(),
+      expireAt: form.expireDate || null,
       imageIds: form.imageIds,
     };
 

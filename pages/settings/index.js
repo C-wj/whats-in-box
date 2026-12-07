@@ -16,6 +16,8 @@ Page({
       itemCount: 0,
       locationCount: 0,
       labelCount: 0,
+      expiredCount: 0,
+      expiringCount: 0,
     },
     nav: {},
   },
@@ -59,10 +61,12 @@ Page({
           itemCount: summary.itemCount || 0,
           locationCount: summary.boxCount || 0,
           labelCount: summary.labelCount || 0,
+          expiredCount: summary.expiredCount || 0,
+          expiringCount: summary.expiringCount || 0,
         },
       });
     } catch (error) {
-      this.setData({ stats: { itemCount: 0, locationCount: 0, labelCount: 0 } });
+      this.setData({ stats: { itemCount: 0, locationCount: 0, labelCount: 0, expiredCount: 0, expiringCount: 0 } });
     }
   },
 
@@ -96,7 +100,7 @@ Page({
   logout() {
     getApp().logout();
     this.refreshLoginState();
-    this.setData({ stats: { itemCount: 0, locationCount: 0, labelCount: 0 } });
+    this.setData({ stats: { itemCount: 0, locationCount: 0, labelCount: 0, expiredCount: 0, expiringCount: 0 } });
     wx.showToast({ title: '已退出登录', icon: 'success' });
   },
 
@@ -123,7 +127,12 @@ Page({
   },
 
   goLabels() {
-    wx.showToast({ title: '标签管理即将上线', icon: 'none' });
+    wx.navigateTo({ url: '/pages/tags/index' });
+  },
+
+  goReminders(event) {
+    const status = event.currentTarget.dataset.status || 'upcoming';
+    wx.navigateTo({ url: `/pages/reminders/index?status=${status}` });
   },
 
   goProfileEdit() {
