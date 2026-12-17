@@ -316,3 +316,57 @@
 .home-empty {
   margin-top: 24rpx;
 }
+
+.starter-section {
+  margin-top: 28rpx;
+  text-align: left;
+}
+
+.starter-title {
+  margin-bottom: 14rpx;
+  color: #37453f;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.starter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.starter-card {
+  padding: 20rpx 22rpx;
+  border: 1rpx solid rgba(5, 150, 105, 0.18);
+  border-radius: 20rpx;
+  background: #f6fdf9;
+}
+
+.starter-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.starter-card__name {
+  color: #111815;
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.starter-card__action {
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  background: #059669;
+  color: #ffffff;
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.starter-card__desc {
+  margin-top: 8rpx;
+  color: #5b6962;
+  font-size: 23rpx;
+  line-height: 34rpx;
+}

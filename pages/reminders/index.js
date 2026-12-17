@@ -14,6 +14,12 @@ Page({
     activeStatus: 'upcoming',
     items: [],
     loading: false,
+    subscribing: false,
+    subscribeConfig: {
+      enabled: false,
+      templateId: '',
+      pendingCount: 0,
+    },
   },
 
   onLoad(options) {
@@ -26,6 +32,52 @@ Page({
 
   onShow() {
     this.loadReminders();
+    this.loadSubscriptionConfig();
+  },
+
+  async loadSubscriptionConfig() {
+    try {
+      const cfg = await api.getReminderSubscriptionConfig();
+      this.setData({
+        subscribeConfig: {
+          enabled: Boolean(cfg && cfg.enabled && cfg.templateId),
+          templateId: (cfg && cfg.templateId) || '',
+          pendingCount: (cfg && cfg.pendingCount) || 0,
+        },
+      });
+    } catch (error) {
+      // 未配置订阅模板时静默隐藏
+    }
+  },
+
+  subscribeReminder() {
+    const templateId = this.data.subscribeConfig.templateId;
+    if (!templateId || this.data.subscribing) {
+      return;
+    }
+    this.setData({ subscribing: true });
+    wx.requestSubscribeMessage({
+      tmplIds: [templateId],
+      success: async (res) => {
+        if (res && res[templateId] === 'accept') {
+          try {
+            await api.createReminderSubscription({ templateId, remindDaysBefore: 7 });
+            wx.showToast({ title: '已开启到期提醒', icon: 'success' });
+            this.loadSubscriptionConfig();
+          } catch (error) {
+            wx.showToast({ title: '保存订阅失败', icon: 'none' });
+          }
+          return;
+        }
+        wx.showToast({ title: '未授权提醒消息', icon: 'none' });
+      },
+      fail: () => {
+        wx.showToast({ title: '无法调起订阅授权', icon: 'none' });
+      },
+      complete: () => {
+        this.setData({ subscribing: false });
+      },
+    });
   },
 
   async loadReminders() {

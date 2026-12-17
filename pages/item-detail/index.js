@@ -1,6 +1,6 @@
 const api = require('../../utils/api');
 const { flattenLocations, normalizeItem, unwrapList } = require('../../utils/format');
-const { buildQrUrl, drawQrCode } = require('../../utils/qrcode');
+const { buildQrUrl, drawLabelCard, saveCanvasToAlbum } = require('../../utils/qrcode');
 
 function isDifferentLocation(item, location) {
   return Boolean(location && location.id) && Number(location.id) !== Number(item.locationId);
@@ -25,6 +25,7 @@ Page({
     isMoving: false,
     qrVisible: false,
     qrCode: '',
+    savingQr: false,
   },
 
   onLoad(options) {
@@ -115,13 +116,44 @@ Page({
 
   showQr() {
     const item = this.data.item || {};
-    const qrCode = buildQrUrl('item', item.id || this.data.id);
+    const targetId = item.id || this.data.id;
+    const qrCode = buildQrUrl('item', targetId);
     this.setData({ qrVisible: true, qrCode });
-    setTimeout(() => drawQrCode(this, 'itemQrCanvas', qrCode, 240), 50);
+    setTimeout(() => {
+      drawLabelCard(this, 'itemQrCanvas', {
+        width: 260,
+        height: 340,
+        title: item.name || '物品',
+        subtitle: item.locationPath || '箱里有什么',
+        badge: `物品 #${targetId}`,
+        value: qrCode,
+      });
+    }, 60);
   },
 
   hideQr() {
     this.setData({ qrVisible: false });
+  },
+
+  async saveQrLabel() {
+    if (this.data.savingQr) {
+      return;
+    }
+    this.setData({ savingQr: true });
+    wx.showLoading({ title: '正在生成标签图' });
+    try {
+      await saveCanvasToAlbum(this, 'itemQrCanvas', 260, 340);
+      wx.hideLoading();
+      wx.showToast({ title: '标签已保存到相册', icon: 'success' });
+    } catch (error) {
+      wx.hideLoading();
+      const msg = (error && error.errMsg) || '';
+      if (msg.indexOf('auth deny') === -1 && msg.indexOf('authorize') === -1 && msg.indexOf('cancel') === -1) {
+        wx.showToast({ title: '保存失败，请重试', icon: 'none' });
+      }
+    } finally {
+      this.setData({ savingQr: false });
+    }
   },
 
   copyQr() {

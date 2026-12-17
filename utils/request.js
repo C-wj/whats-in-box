@@ -13,7 +13,7 @@ function getAuthHeader() {
 }
 
 function shouldSkipAuth(path) {
-  return path === '/health' || path === '/auth/wechat-login';
+  return path === '/health' || path === '/auth/wechat-login' || String(path || '').indexOf('/shares/') === 0;
 }
 
 function ensureAuth(path) {
@@ -47,7 +47,7 @@ function request(options) {
         method,
         data: options.data || {},
         header,
-        timeout: config.requestTimeout,
+        timeout: options.timeout || config.requestTimeout,
         success(res) {
           if (res.statusCode === 401) {
             wx.removeStorageSync(config.tokenStorageKey);

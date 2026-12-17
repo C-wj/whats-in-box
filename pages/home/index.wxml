@@ -128,7 +128,26 @@
 
   <view class="empty home-empty" wx:else>
     <view class="empty-title">{{isRecentMode ? '还没有最近物品' : (allBoxCards.length ? '当前筛选下没有盒子' : '还没有收纳盒')}}</view>
-    <view>{{isRecentMode ? '添加或更新物品后会出现在这里。' : (allBoxCards.length ? '试试切换其他房间或点击全部查看。' : '点击右下角“+”创建你的第一个收纳盒。')}}</view>
+    <view>{{isRecentMode ? '添加或更新物品后会出现在这里。' : (allBoxCards.length ? '试试切换其他房间或点击全部查看。' : '点击右下角“+”新建盒子，或直接一键导入常用收纳模板。')}}</view>
+    <view class="starter-section" wx:if="{{!isRecentMode && !allBoxCards.length}}">
+      <view class="starter-title">一键导入新手模板</view>
+      <view class="starter-list">
+        <view
+          class="starter-card"
+          wx:for="{{starterTemplates}}"
+          wx:key="id"
+          bindtap="applyStarterTemplate"
+          data-id="{{item.id}}"
+          data-name="{{item.name}}"
+        >
+          <view class="starter-card__head">
+            <text class="starter-card__name">{{item.name}}</text>
+            <text class="starter-card__action">{{applyingTemplateId === item.id ? '创建中...' : '一键生成'}}</text>
+          </view>
+          <view class="starter-card__desc">{{item.description}}</view>
+        </view>
+      </view>
+    </view>
   </view>
 
   <view class="home-fab" bindtap="goNewItem">

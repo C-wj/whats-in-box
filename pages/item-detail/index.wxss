@@ -411,6 +411,13 @@
   margin: 28rpx auto 0;
 }
 
+.qr-canvas--label {
+  width: 260px;
+  height: 340px;
+  border-radius: 16rpx;
+  box-shadow: 0 8rpx 24rpx rgba(17, 24, 21, 0.08);
+}
+
 .qr-code-text {
   margin-top: 20rpx;
   padding: 16rpx 20rpx;

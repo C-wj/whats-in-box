@@ -9,6 +9,7 @@
     "pages/tags/index",
     "pages/reminders/index",
     "pages/withdraw/index",
+    "pages/ai-intake/index",
     "pages/item-form/index",
     "pages/item-detail/index",
     "pages/search/index",
@@ -21,5 +22,6 @@
     "backgroundTextStyle": "dark"
   },
   "style": "v2",
-  "lazyCodeLoading": "requiredComponents"
+  "lazyCodeLoading": "requiredComponents",
+  "__usePrivacyCheck__": true
 }

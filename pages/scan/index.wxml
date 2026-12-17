@@ -10,7 +10,7 @@
   </view>
 
   <view class="scanner-wrap">
-    <view class="scan-badge">支持盒子与物品二维码</view>
+    <view class="scan-badge">支持盒子/物品二维码与商品条形码</view>
 
     <view class="scanner-frame" bindtap="startScan">
       <view class="scan-line"></view>
@@ -33,7 +33,13 @@
         </view>
         <view class="scan-action__label">相册识别</view>
       </view>
-      <view class="scan-action" bindtap="goManual">
+      <view class="scan-action" bindtap="goAIIntake">
+        <view class="scan-action__icon">
+          <view class="app-icon app-icon--add app-icon--light"></view>
+        </view>
+        <view class="scan-action__label">AI 识物</view>
+      </view>
+      <view class="scan-action" bindtap="goSearch">
         <view class="scan-action__icon">
           <view class="app-icon app-icon--search app-icon--light"></view>
         </view>

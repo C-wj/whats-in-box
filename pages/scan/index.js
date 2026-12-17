@@ -5,7 +5,7 @@ Page({
   data: {
     scanning: false,
     nav: {},
-    statusText: '扫描本系统盒子或物品二维码',
+    statusText: '扫描盒子二维码或商品条形码',
   },
 
   onLoad() {
@@ -30,6 +30,14 @@ Page({
 
   goManual() {
     wx.navigateTo({ url: '/pages/item-form/index' });
+  },
+
+  goSearch() {
+    wx.navigateTo({ url: '/pages/search/index' });
+  },
+
+  goAIIntake() {
+    wx.navigateTo({ url: '/pages/ai-intake/index?mode=vision' });
   },
 
   startScan() {
@@ -78,6 +86,11 @@ Page({
       return;
     }
 
+    if (/^\d{8,14}$/.test(value)) {
+      await this.handleBarcode(value);
+      return;
+    }
+
     wx.showLoading({ title: '识别中' });
     try {
       const resolved = await api.resolveScanCode(value);
@@ -92,6 +105,51 @@ Page({
       this.setData({ statusText: '未识别到系统二维码' });
       this.showUnsupportedCode(value);
     }
+  },
+
+  async handleBarcode(barcode) {
+    this.setData({ statusText: '正在查询商品条码...' });
+    wx.showLoading({ title: '查询商品信息' });
+    try {
+      const product = await api.lookupBarcode(barcode);
+      wx.hideLoading();
+      if (product && product.found && product.name) {
+        this.setData({ statusText: `已识别：${product.name}` });
+        const tags = Array.isArray(product.tags) ? product.tags.join('，') : '';
+        const query = [
+          `prefillName=${encodeURIComponent(product.name)}`,
+          tags ? `prefillTags=${encodeURIComponent(tags)}` : '',
+          product.note ? `prefillNote=${encodeURIComponent(product.note)}` : '',
+        ].filter(Boolean).join('&');
+        wx.navigateTo({ url: `/pages/item-form/index?${query}` });
+        return;
+      }
+      this.setData({ statusText: '暂未收录该条码，可手动或 AI 拍照录入' });
+      this.showBarcodeNotFound(barcode);
+    } catch (error) {
+      wx.hideLoading();
+      this.setData({ statusText: '条码查询失败，可手动或 AI 拍照录入' });
+      this.showBarcodeNotFound(barcode);
+    }
+  },
+
+  showBarcodeNotFound(barcode) {
+    wx.showModal({
+      title: '未查到该商品条码',
+      content: `条码 ${barcode} 暂未命中商品库，是否带入条码手动录入，或用 AI 拍照识物？`,
+      cancelText: 'AI 拍照',
+      confirmText: '手动录入',
+      success: (res) => {
+        if (res.confirm) {
+          const note = encodeURIComponent(`条码：${barcode}`);
+          wx.navigateTo({ url: `/pages/item-form/index?prefillNote=${note}` });
+          return;
+        }
+        if (res.cancel) {
+          wx.navigateTo({ url: '/pages/ai-intake/index?mode=vision' });
+        }
+      },
+    });
   },
 
   navigateToTarget(target) {

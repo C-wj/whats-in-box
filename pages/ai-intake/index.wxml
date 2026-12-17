@@ -1,0 +1,156 @@
+<view class="page ai-page">
+  <view class="topbar" style="{{nav.subTopbarStyle}}">
+    <view class="nav-btn" bindtap="goBack">
+      <view class="app-icon app-icon--back app-icon--dark"></view>
+    </view>
+    <view class="topbar__title">AI 智能录入</view>
+    <view class="nav-link" bindtap="goManual">手动</view>
+  </view>
+
+  <view class="quota-banner" wx:if="{{quotaLoaded}}">
+    <view class="quota-banner__left">
+      <view class="quota-dot {{quota.enabled ? 'quota-dot--on' : 'quota-dot--off'}}"></view>
+      <text wx:if="{{quota.enabled}}">本月剩余 {{quota.remaining}} / {{quota.monthlyLimit}} 次</text>
+      <text wx:else>后端暂未配置 AI 密钥，请先使用手动录入</text>
+    </view>
+    <text class="quota-banner__model" wx:if="{{quota.enabled}}">{{mode === 'vision' ? (quota.visionModel || '识图模式') : (quota.textModel || '文字模式')}}</text>
+  </view>
+
+  <view class="mode-switch">
+    <view class="mode-tab {{mode === 'text' ? 'mode-tab--active' : ''}}" bindtap="switchMode" data-mode="text">
+      一句话录入
+    </view>
+    <view class="mode-tab {{mode === 'vision' ? 'mode-tab--active' : ''}}" bindtap="switchMode" data-mode="vision">
+      拍照识物
+    </view>
+  </view>
+
+  <view class="card intake-card" wx:if="{{mode === 'text'}}">
+    <view class="card-title">说一句或输入物品清单</view>
+    <view class="card-sub">可用微信输入法语音听写，AI 自动拆名称、数量、盒子与过期日</view>
+    <textarea
+      class="text-area"
+      placeholder="例如：把两盒布洛芬和一卷创可贴放进客厅药箱，布洛芬 2027-05-01 过期"
+      placeholder-style="color:#94a19b;"
+      maxlength="500"
+      value="{{inputText}}"
+      bindinput="onTextInput"
+    ></textarea>
+    <view class="sample-row">
+      <view class="sample-chip" wx:for="{{samplePrompts}}" wx:key="*this" bindtap="fillSample" data-text="{{item}}">
+        {{item}}
+      </view>
+    </view>
+  </view>
+
+  <view class="card intake-card" wx:else>
+    <view class="card-title">拍一张收纳箱或桌面物品照片</view>
+    <view class="card-sub">建议铺开拍摄，AI 自动识别多件物品并生成待确认清单</view>
+    <view class="photo-box" bindtap="choosePhoto">
+      <image wx:if="{{photoUrl}}" class="photo-preview" src="{{photoUrl}}" mode="aspectFill" />
+      <view wx:else class="photo-placeholder">
+        <view class="app-icon app-icon--photo app-icon--lg"></view>
+        <text class="photo-placeholder__title">点击拍照或从相册选图</text>
+        <text class="photo-placeholder__sub">自动压缩上传，保护流量</text>
+      </view>
+    </view>
+    <input
+      class="hint-input"
+      placeholder="可选补充：比如“放进客厅药箱”或“都是换季衣物”"
+      placeholder-style="color:#94a19b;"
+      value="{{inputText}}"
+      bindinput="onTextInput"
+    />
+  </view>
+
+  <view class="card target-card">
+    <view class="target-card__label">默认存入位置</view>
+    <picker wx:if="{{locationNames.length}}" mode="selector" range="{{locationNames}}" value="{{locationIndex}}" bindchange="onLocationChange">
+      <view class="target-picker">
+        <text class="target-picker__val">{{selectedLocation.path || selectedLocation.name || '请选择收纳盒'}}</text>
+        <view class="app-icon app-icon--arrow app-icon--sm app-icon--muted"></view>
+      </view>
+    </picker>
+    <view wx:else class="target-empty" bindtap="goCreateBox">
+      <text>还没有收纳盒，点此先新建一个</text>
+      <view class="app-icon app-icon--arrow app-icon--sm app-icon--muted"></view>
+    </view>
+  </view>
+
+  <button
+    class="primary-btn parse-btn"
+    bindtap="runParse"
+    loading="{{parsing}}"
+    disabled="{{parsing || !quota.enabled}}"
+  >
+    {{parsing ? 'AI 正在识别...' : (mode === 'vision' ? '开始识别照片物品' : '开始智能解析')}}
+  </button>
+
+  <view class="draft-section" wx:if="{{draftItems.length}}">
+    <view class="draft-head">
+      <view class="draft-head__title">识别结果（已选 {{selectedCount}} / {{draftItems.length}}）</view>
+      <view class="draft-head__sub" wx:if="{{suggestedBoxName}}">推荐位置：{{suggestedBoxName}}</view>
+    </view>
+
+    <view class="attach-row card" wx:if="{{mode === 'vision' && photoImageId}}">
+      <text class="attach-row__label">将这张原图设为所有入选物品的封面图</text>
+      <switch checked="{{attachPhotoToItems}}" color="#059669" bindchange="onAttachPhotoChange" />
+    </view>
+
+    <view class="draft-list">
+      <view class="card draft-item {{item.selected ? '' : 'draft-item--muted'}}" wx:for="{{draftItems}}" wx:key="uid" wx:for-index="idx">
+        <view class="draft-item__top">
+          <view class="check-box {{item.selected ? 'check-box--on' : ''}}" bindtap="toggleItem" data-index="{{idx}}">
+            <text wx:if="{{item.selected}}">✓</text>
+          </view>
+          <input
+            class="draft-name"
+            value="{{item.name}}"
+            placeholder="物品名称"
+            data-index="{{idx}}"
+            bindinput="onDraftNameInput"
+          />
+          <view class="stepper">
+            <view class="stepper__btn" bindtap="stepQty" data-index="{{idx}}" data-delta="-1">−</view>
+            <text class="stepper__num">{{item.quantity}}</text>
+            <view class="stepper__btn" bindtap="stepQty" data-index="{{idx}}" data-delta="1">+</view>
+          </view>
+        </view>
+
+        <view class="draft-meta-row">
+          <input
+            class="draft-meta-input"
+            value="{{item.tagsText}}"
+            placeholder="标签（逗号分隔）"
+            data-index="{{idx}}"
+            bindinput="onDraftTagsInput"
+          />
+          <picker mode="date" value="{{item.expireAt}}" data-index="{{idx}}" bindchange="onDraftExpireChange">
+            <view class="draft-date {{item.expireAt ? 'draft-date--set' : ''}}">
+              {{item.expireAt || '设置过期日'}}
+            </view>
+          </picker>
+        </view>
+
+        <input
+          class="draft-note"
+          value="{{item.note}}"
+          placeholder="备注（规格、品牌等）"
+          data-index="{{idx}}"
+          bindinput="onDraftNoteInput"
+        />
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-bar" wx:if="{{draftItems.length}}">
+    <button
+      class="primary-btn submit-btn"
+      bindtap="confirmBatchCreate"
+      loading="{{submitting}}"
+      disabled="{{submitting || selectedCount === 0}}"
+    >
+      {{submitting ? '正在入库...' : '确认入库（' + selectedCount + ' 件）'}}
+    </button>
+  </view>
+</view>

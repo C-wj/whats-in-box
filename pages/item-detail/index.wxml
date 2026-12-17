@@ -104,13 +104,13 @@
 
   <view class="qr-mask" wx:if="{{qrVisible}}" bindtap="hideQr">
     <view class="qr-card" catchtap="noop">
-      <view class="qr-title">物品二维码</view>
-      <view class="qr-sub">扫码后直接打开“{{item.name}}”</view>
-      <canvas class="qr-canvas" canvas-id="itemQrCanvas"></canvas>
+      <view class="qr-title">物品二维码标签</view>
+      <view class="qr-sub">可保存到相册直接打印贴标，扫码打开“{{item.name}}”</view>
+      <canvas class="qr-canvas qr-canvas--label" canvas-id="itemQrCanvas"></canvas>
       <view class="qr-code-text">{{qrCode}}</view>
       <view class="qr-actions">
-        <button class="qr-btn" bindtap="copyQr">复制内容</button>
-        <button class="qr-btn qr-btn--primary" bindtap="hideQr">完成</button>
+        <button class="qr-btn" bindtap="copyQr">复制链接</button>
+        <button class="qr-btn qr-btn--primary" bindtap="saveQrLabel" loading="{{savingQr}}" disabled="{{savingQr}}">保存标签图</button>
       </view>
     </view>
   </view>

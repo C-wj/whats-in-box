@@ -34,6 +34,18 @@ module.exports = {
     return request({ url: '/home/filters' });
   },
 
+  listOnboardingTemplates() {
+    return request({ url: '/onboarding/templates' });
+  },
+
+  applyOnboardingTemplate(templateId) {
+    return request({
+      url: '/onboarding/templates',
+      method: 'POST',
+      data: { templateId },
+    });
+  },
+
   listLocations() {
     return request({ url: '/locations' });
   },
@@ -54,12 +66,32 @@ module.exports = {
     return request({ url: `/locations/${id}`, method: 'DELETE' });
   },
 
+  createLocationShare(id) {
+    return request({ url: `/locations/${id}/share`, method: 'POST' });
+  },
+
+  revokeLocationShare(id) {
+    return request({ url: `/locations/${id}/share`, method: 'DELETE' });
+  },
+
+  getSharedLocation(token) {
+    return request({ url: `/shares/${encodeURIComponent(token)}` });
+  },
+
   listItems(query) {
     return request({ url: withQuery('/items', query || {}) });
   },
 
   createItem(data) {
     return request({ url: '/items', method: 'POST', data });
+  },
+
+  batchCreateItems(locationId, items) {
+    return request({
+      url: '/items/batch',
+      method: 'POST',
+      data: { locationId, items },
+    });
   },
 
   getItem(id) {
@@ -131,8 +163,37 @@ module.exports = {
     return request({ url: withQuery('/reminders', query || {}) });
   },
 
+  getReminderSubscriptionConfig() {
+    return request({ url: '/reminders/subscription-config' });
+  },
+
+  createReminderSubscription(data) {
+    return request({
+      url: '/reminders/subscriptions',
+      method: 'POST',
+      data: data || {},
+    });
+  },
+
   resolveScanCode(code) {
     return request({ url: withQuery('/scan/resolve', { code }) });
+  },
+
+  lookupBarcode(code) {
+    return request({ url: withQuery('/scan/barcode', { code }) });
+  },
+
+  getAIQuota() {
+    return request({ url: '/ai/quota' });
+  },
+
+  parseAI(data) {
+    return request({
+      url: '/ai/parse',
+      method: 'POST',
+      data,
+      timeout: 35000,
+    });
   },
 
   uploadImage,

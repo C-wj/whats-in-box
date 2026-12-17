@@ -2,6 +2,47 @@
   padding-bottom: 120rpx;
 }
 
+.subscribe-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+  margin-top: 20rpx;
+  padding: 20rpx 22rpx;
+  background: #f6fdf9;
+  border-color: rgba(5, 150, 105, 0.22);
+}
+
+.subscribe-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.subscribe-title {
+  color: #111815;
+  font-size: 27rpx;
+  font-weight: 700;
+}
+
+.subscribe-desc {
+  margin-top: 4rpx;
+  color: #5b6962;
+  font-size: 22rpx;
+  line-height: 32rpx;
+}
+
+.subscribe-btn {
+  flex-shrink: 0;
+  height: 64rpx;
+  line-height: 64rpx;
+  padding: 0 24rpx;
+  border-radius: 999rpx;
+  background: #059669;
+  color: #ffffff;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
 .reminder-filters {
   display: flex;
   flex-wrap: nowrap;

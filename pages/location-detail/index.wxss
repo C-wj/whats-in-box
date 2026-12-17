@@ -512,6 +512,13 @@
   margin: 28rpx auto 0;
 }
 
+.qr-canvas--label {
+  width: 260px;
+  height: 340px;
+  border-radius: 16rpx;
+  box-shadow: 0 8rpx 24rpx rgba(17, 24, 21, 0.08);
+}
+
 .qr-code-text {
   margin-top: 20rpx;
   padding: 16rpx 20rpx;
@@ -546,4 +553,51 @@
 .qr-btn--primary {
   background: #059669;
   color: #ffffff;
+}
+
+.detail-nav__spacer {
+  width: 72rpx;
+  height: 72rpx;
+}
+
+.share-banner {
+  margin: 20rpx 28rpx 0;
+  padding: 16rpx 22rpx;
+  border-radius: 18rpx;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 24rpx;
+  font-weight: 600;
+  text-align: center;
+}
+
+.box-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex-shrink: 0;
+}
+
+.box-share {
+  height: 58rpx;
+  line-height: 58rpx;
+  padding: 0 22rpx;
+  border-radius: 999rpx;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.share-cta {
+  margin: 36rpx 28rpx 0;
+}
+
+.share-sheet-actions {
+  flex-direction: column;
+}
+
+.share-revoke-btn {
+  color: #b91c1c;
+  background: #fef2f2;
 }

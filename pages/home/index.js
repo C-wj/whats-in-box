@@ -14,6 +14,24 @@ const fixedFilters = [
   { type: 'recent', label: '最近添加', locationId: null, key: 'recent' },
 ];
 
+const defaultStarterTemplates = [
+  {
+    id: 'home-basic',
+    name: '居家基础收纳',
+    description: '客厅药箱、常用工具盒、卧室换季箱、书房数码线材盒',
+  },
+  {
+    id: 'moving',
+    name: '租房搬家装箱',
+    description: '1～3 号搬家纸箱 + 随身重要证件袋，贴码搬家不翻箱',
+  },
+  {
+    id: 'medicine-beauty',
+    name: '药箱与囤货防过期',
+    description: '常备药箱、护肤美妆囤货盒、常温食品囤货箱',
+  },
+];
+
 function normalizeHomeFilters(payload) {
   const roomFilters = unwrapList(payload, ['filters', 'data'])
     .map((filter) => {
@@ -66,6 +84,8 @@ Page({
       itemCount: 0,
       locationCount: 0,
     },
+    starterTemplates: defaultStarterTemplates,
+    applyingTemplateId: '',
     nav: {},
   },
 
@@ -172,7 +192,49 @@ Page({
   },
 
   goNewItem() {
-    wx.navigateTo({ url: '/pages/item-form/index?mode=box' });
+    wx.showActionSheet({
+      itemList: ['AI 拍照 / 一句话录入', '新建收纳盒', '手动添加物品', '扫码找盒 / 扫条码'],
+      success: (res) => {
+        if (res.tapIndex === 0) {
+          wx.navigateTo({ url: '/pages/ai-intake/index' });
+          return;
+        }
+        if (res.tapIndex === 1) {
+          wx.navigateTo({ url: '/pages/item-form/index?mode=box' });
+          return;
+        }
+        if (res.tapIndex === 2) {
+          wx.navigateTo({ url: '/pages/item-form/index' });
+          return;
+        }
+        if (res.tapIndex === 3) {
+          wx.navigateTo({ url: '/pages/scan/index' });
+        }
+      },
+    });
+  },
+
+  async applyStarterTemplate(event) {
+    const templateId = event.currentTarget.dataset.id;
+    const templateName = event.currentTarget.dataset.name || '常用模板';
+    if (!templateId || this.data.applyingTemplateId) {
+      return;
+    }
+
+    this.setData({ applyingTemplateId: templateId });
+    wx.showLoading({ title: '正在生成' });
+    try {
+      const result = await api.applyOnboardingTemplate(templateId);
+      wx.hideLoading();
+      const created = (result && result.createdCount) || 0;
+      wx.showToast({ title: created > 0 ? `已生成${templateName}` : '模板已存在', icon: 'success' });
+      await this.loadDashboard();
+    } catch (error) {
+      wx.hideLoading();
+      wx.showToast({ title: '模板生成失败，请稍后重试', icon: 'none' });
+    } finally {
+      this.setData({ applyingTemplateId: '' });
+    }
   },
 
   goLocations() {

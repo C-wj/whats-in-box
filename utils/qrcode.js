@@ -82,6 +82,140 @@ function drawQrCode(page, canvasId, value, size) {
   ctx.draw();
 }
 
+function drawLabelCard(page, canvasId, options, done) {
+  const width = (options && options.width) || 260;
+  const height = (options && options.height) || 340;
+  const title = truncateText((options && options.title) || '收纳标签', 14);
+  const subtitle = truncateText((options && options.subtitle) || '箱里有什么', 20);
+  const badge = (options && options.badge) || '标签';
+  const value = (options && options.value) || '';
+  const matrix = createQrMatrix(value);
+  const ctx = wx.createCanvasContext(canvasId, page);
+
+  ctx.setFillStyle('#ffffff');
+  ctx.fillRect(0, 0, width, height);
+
+  // Outer printable cut frame
+  ctx.setStrokeStyle('#d5dfda');
+  ctx.setLineWidth(1.5);
+  ctx.strokeRect(8, 8, width - 16, height - 16);
+
+  // Top accent bar
+  ctx.setFillStyle('#059669');
+  ctx.fillRect(16, 16, width - 32, 34);
+  ctx.setFillStyle('#ffffff');
+  ctx.setFontSize(13);
+  ctx.setTextAlign('left');
+  ctx.fillText('箱里有什么', 26, 38);
+  ctx.setTextAlign('right');
+  ctx.setFontSize(11);
+  ctx.fillText(badge, width - 26, 38);
+
+  // Title & location subtitle
+  ctx.setTextAlign('center');
+  ctx.setFillStyle('#111815');
+  ctx.setFontSize(17);
+  ctx.fillText(title, width / 2, 76);
+
+  ctx.setFillStyle('#6b7872');
+  ctx.setFontSize(11);
+  ctx.fillText(subtitle, width / 2, 96);
+
+  // QR code area
+  const qrSize = 186;
+  const qrX = Math.round((width - qrSize) / 2);
+  const qrY = 110;
+  const quiet = 3;
+  const moduleCount = matrix.length + quiet * 2;
+  const moduleSize = qrSize / moduleCount;
+
+  ctx.setFillStyle('#f8faf9');
+  ctx.fillRect(qrX - 6, qrY - 6, qrSize + 12, qrSize + 12);
+  ctx.setFillStyle('#ffffff');
+  ctx.fillRect(qrX, qrY, qrSize, qrSize);
+  ctx.setFillStyle('#111815');
+
+  matrix.forEach((row, y) => {
+    row.forEach((dark, x) => {
+      if (!dark) {
+        return;
+      }
+      ctx.fillRect(
+        qrX + Math.round((x + quiet) * moduleSize),
+        qrY + Math.round((y + quiet) * moduleSize),
+        Math.ceil(moduleSize),
+        Math.ceil(moduleSize),
+      );
+    });
+  });
+
+  // Footer hint
+  ctx.setFillStyle('#6b7872');
+  ctx.setFontSize(11);
+  ctx.setTextAlign('center');
+  ctx.fillText('打开「箱里有什么」小程序扫码查看', width / 2, height - 20);
+
+  ctx.draw(false, () => {
+    if (typeof done === 'function') {
+      done();
+    }
+  });
+}
+
+function truncateText(text, maxChars) {
+  const value = String(text || '').trim();
+  if (value.length <= maxChars) {
+    return value;
+  }
+  return `${value.slice(0, maxChars - 1)}…`;
+}
+
+function saveCanvasToAlbum(page, canvasId, width, height) {
+  return new Promise((resolve, reject) => {
+    const w = width || 260;
+    const h = height || 340;
+    wx.canvasToTempFilePath(
+      {
+        canvasId,
+        width: w,
+        height: h,
+        destWidth: w * 3,
+        destHeight: h * 3,
+        fileType: 'png',
+        success(res) {
+          wx.saveImageToPhotosAlbum({
+            filePath: res.tempFilePath,
+            success() {
+              resolve(res.tempFilePath);
+            },
+            fail(saveErr) {
+              const msg = (saveErr && saveErr.errMsg) || '';
+              if (msg.indexOf('auth deny') !== -1 || msg.indexOf('authorize') !== -1) {
+                wx.showModal({
+                  title: '需要相册权限',
+                  content: '保存二维码标签图需要访问系统相册，是否前往设置开启？',
+                  confirmText: '去设置',
+                  confirmColor: '#059669',
+                  success(modalRes) {
+                    if (modalRes.confirm) {
+                      wx.openSetting({});
+                    }
+                  },
+                });
+              }
+              reject(saveErr);
+            },
+          });
+        },
+        fail(err) {
+          reject(err);
+        },
+      },
+      page,
+    );
+  });
+}
+
 function createQrMatrix(value) {
   const data = encodeData(value);
   const ec = reedSolomon(data, EC_CODEWORDS);
@@ -343,5 +477,7 @@ function initTables() {
 module.exports = {
   buildQrUrl,
   drawQrCode,
+  drawLabelCard,
+  saveCanvasToAlbum,
   resolveQrTarget,
 };

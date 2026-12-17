@@ -84,6 +84,24 @@ Page({
     if (options.id) {
       this.setData({ id: options.id });
       await this.loadItem(options.id);
+      return;
+    }
+
+    const prefillPatch = {};
+    if (options.prefillName) {
+      prefillPatch['form.name'] = decodeURIComponent(options.prefillName);
+    }
+    if (options.prefillTags) {
+      prefillPatch['form.tagsText'] = decodeURIComponent(options.prefillTags);
+    }
+    if (options.prefillNote) {
+      prefillPatch['form.note'] = decodeURIComponent(options.prefillNote);
+    }
+    if (options.prefillExpireDate) {
+      prefillPatch['form.expireDate'] = decodeURIComponent(options.prefillExpireDate);
+    }
+    if (Object.keys(prefillPatch).length) {
+      this.setData(prefillPatch);
     }
   },
 
@@ -388,15 +406,65 @@ Page({
     };
 
     try {
+      let savedItemId = Number(this.data.id) || 0;
       if (this.data.id) {
         await api.updateItem(this.data.id, payload);
       } else {
-        await api.createItem(payload);
+        const created = await api.createItem(payload);
+        savedItemId = Number((created && created.item && created.item.id) || 0);
       }
       wx.showToast({ title: '已保存', icon: 'success' });
-      setTimeout(() => wx.navigateBack(), 500);
+
+      if (payload.expireAt) {
+        await this.maybePromptReminderSubscribe(savedItemId);
+      }
+      setTimeout(() => wx.navigateBack(), 450);
     } catch (error) {
       wx.showToast({ title: '保存物品失败', icon: 'none' });
+    }
+  },
+
+  async maybePromptReminderSubscribe(itemId) {
+    try {
+      const cfg = await api.getReminderSubscriptionConfig();
+      if (!cfg || !cfg.enabled || !cfg.templateId) {
+        return;
+      }
+      await new Promise((resolve) => {
+        wx.showModal({
+          title: '开启到期微信提醒？',
+          content: '已为该物品设置过期时间，是否授权到期前 7 天微信提醒一次？',
+          cancelText: '暂不',
+          confirmText: '开启提醒',
+          confirmColor: '#059669',
+          success: (modalRes) => {
+            if (!modalRes.confirm) {
+              resolve();
+              return;
+            }
+            wx.requestSubscribeMessage({
+              tmplIds: [cfg.templateId],
+              success: async (subRes) => {
+                if (subRes && subRes[cfg.templateId] === 'accept') {
+                  try {
+                    await api.createReminderSubscription({
+                      templateId: cfg.templateId,
+                      itemId: itemId > 0 ? itemId : null,
+                      remindDaysBefore: 7,
+                    });
+                  } catch (e) {
+                    // 静默忽略，避免打断保存主流程
+                  }
+                }
+              },
+              complete: () => resolve(),
+            });
+          },
+          fail: () => resolve(),
+        });
+      });
+    } catch (error) {
+      // 未配置订阅模板时静默跳过
     }
   },
 

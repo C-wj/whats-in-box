@@ -7,6 +7,18 @@
     <view></view>
   </view>
 
+  <view class="subscribe-card card" wx:if="{{subscribeConfig.enabled}}">
+    <view class="subscribe-copy">
+      <view class="subscribe-title">微信到期主动推送</view>
+      <view class="subscribe-desc">
+        {{subscribeConfig.pendingCount > 0 ? '已订阅 ' + subscribeConfig.pendingCount + ' 次提醒，物品临期前 7 天自动推送' : '开启后，药品/食品快过期时微信自动提醒你'}}
+      </view>
+    </view>
+    <button class="subscribe-btn" bindtap="subscribeReminder" loading="{{subscribing}}" disabled="{{subscribing}}">
+      {{subscribeConfig.pendingCount > 0 ? '再加1次' : '开启提醒'}}
+    </button>
+  </view>
+
   <view class="reminder-filters">
     <view
       wx:for="{{filters}}"
