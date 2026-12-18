@@ -1,7 +1,7 @@
 .withdraw-page {
   min-height: 100vh;
   padding-bottom: 260rpx;
-  background: #f4f6f5;
+  background: #F5F6F8;
 }
 
 .withdraw-topbar {
@@ -13,10 +13,10 @@
   gap: 16rpx;
   padding-right: 216rpx;
   padding-left: 28rpx;
-  border-bottom: 1rpx solid rgba(17, 24, 21, 0.06);
-  background: rgba(244, 246, 245, 0.94);
-  -webkit-backdrop-filter: blur(20rpx);
-  backdrop-filter: blur(20rpx);
+  border-bottom: 1rpx solid rgba(11, 18, 32, 0.06);
+  background: rgba(245, 246, 248, 0.94);
+  -webkit-backdrop-filter: saturate(180%) blur(40rpx);
+  backdrop-filter: saturate(180%) blur(40rpx);
 }
 
 .withdraw-topbar__btn,
@@ -30,16 +30,16 @@
 }
 
 .withdraw-topbar__btn {
-  border: 1rpx solid rgba(17, 24, 21, 0.08);
+  border: 1rpx solid rgba(11, 18, 32, 0.08);
   border-radius: 999rpx;
   background: #ffffff;
-  box-shadow: 0 2rpx 8rpx rgba(17, 24, 21, 0.04);
+  box-shadow: 0 2rpx 8rpx rgba(11, 18, 32, 0.04);
 }
 
 .withdraw-topbar__title {
   flex: 1;
   min-width: 0;
-  color: #111815;
+  color: #0B1220;
   font-size: 31rpx;
   font-weight: 700;
 }
@@ -53,10 +53,10 @@
   align-items: center;
   gap: 20rpx;
   padding: 24rpx;
-  border: 1rpx solid rgba(17, 24, 21, 0.06);
+  border: 1rpx solid rgba(11, 18, 32, 0.06);
   border-radius: 26rpx;
   background: #ffffff;
-  box-shadow: 0 4rpx 18rpx rgba(17, 24, 21, 0.04);
+  box-shadow: 0 4rpx 18rpx rgba(11, 18, 32, 0.04);
 }
 
 .withdraw-box-icon {
@@ -67,7 +67,7 @@
   width: 76rpx;
   height: 76rpx;
   border-radius: 20rpx;
-  background: #ecfdf5;
+  background: #E9F0FF;
 }
 
 .withdraw-box-copy {
@@ -77,7 +77,7 @@
 
 .withdraw-box-name {
   overflow: hidden;
-  color: #111815;
+  color: #0B1220;
   font-size: 31rpx;
   font-weight: 700;
   line-height: 40rpx;
@@ -90,7 +90,7 @@
   align-items: center;
   gap: 6rpx;
   margin-top: 6rpx;
-  color: #6b7872;
+  color: #6B7280;
   font-size: 23rpx;
 }
 
@@ -108,13 +108,13 @@
 }
 
 .withdraw-section-title {
-  color: #111815;
+  color: #0B1220;
   font-size: 30rpx;
   font-weight: 700;
 }
 
 .withdraw-section-count {
-  color: #6b7872;
+  color: #6B7280;
   font-size: 23rpx;
   font-weight: 500;
 }
@@ -130,15 +130,15 @@
   align-items: center;
   gap: 18rpx;
   padding: 18rpx 20rpx;
-  border: 1rpx solid rgba(17, 24, 21, 0.06);
+  border: 1rpx solid rgba(11, 18, 32, 0.06);
   border-radius: 22rpx;
   background: #ffffff;
-  box-shadow: 0 4rpx 14rpx rgba(17, 24, 21, 0.03);
+  box-shadow: 0 4rpx 14rpx rgba(11, 18, 32, 0.03);
 }
 
 .withdraw-item--selected {
-  border-color: rgba(5, 150, 105, 0.4);
-  background: #f6fdf9;
+  border-color: rgba(47, 107, 255, 0.4);
+  background: #F3F7FF;
 }
 
 .withdraw-check {
@@ -148,14 +148,14 @@
   flex-shrink: 0;
   width: 38rpx;
   height: 38rpx;
-  border: 2rpx solid #cbd5d0;
+  border: 2rpx solid #CBD0D8;
   border-radius: 999rpx;
   background: #ffffff;
 }
 
 .withdraw-check--active {
-  border-color: #059669;
-  background: #059669;
+  border-color: #2F6BFF;
+  background: #2F6BFF;
 }
 
 .withdraw-thumb {
@@ -167,8 +167,8 @@
   height: 96rpx;
   overflow: hidden;
   border-radius: 16rpx;
-  background: #ecfdf5;
-  color: #059669;
+  background: #E9F0FF;
+  color: #2F6BFF;
   font-size: 32rpx;
   font-weight: 700;
 }
@@ -185,7 +185,7 @@
 
 .withdraw-item-name {
   overflow: hidden;
-  color: #111815;
+  color: #0B1220;
   font-size: 28rpx;
   font-weight: 600;
   line-height: 38rpx;
@@ -195,7 +195,7 @@
 
 .withdraw-item-meta {
   margin-top: 6rpx;
-  color: #6b7872;
+  color: #6B7280;
   font-size: 22rpx;
 }
 
@@ -206,7 +206,7 @@
   height: 60rpx;
   padding: 4rpx;
   border-radius: 999rpx;
-  background: #f3f5f4;
+  background: #EEF0F3;
 }
 
 .counter-btn {
@@ -217,12 +217,12 @@
   height: 52rpx;
   border-radius: 999rpx;
   background: #ffffff;
-  box-shadow: 0 2rpx 6rpx rgba(17, 24, 21, 0.06);
+  box-shadow: 0 2rpx 6rpx rgba(11, 18, 32, 0.06);
 }
 
 .counter-value {
   min-width: 48rpx;
-  color: #111815;
+  color: #0B1220;
   font-size: 26rpx;
   font-weight: 600;
   text-align: center;
@@ -236,10 +236,10 @@
   left: 0;
   z-index: 60;
   padding: 22rpx 28rpx calc(24rpx + env(safe-area-inset-bottom));
-  border-top: 1rpx solid rgba(17, 24, 21, 0.06);
+  border-top: 1rpx solid rgba(11, 18, 32, 0.06);
   background: rgba(255, 255, 255, 0.96);
-  -webkit-backdrop-filter: blur(20rpx);
-  backdrop-filter: blur(20rpx);
+  -webkit-backdrop-filter: saturate(180%) blur(40rpx);
+  backdrop-filter: saturate(180%) blur(40rpx);
 }
 
 .withdraw-footer-row {
@@ -249,13 +249,13 @@
 }
 
 .withdraw-footer-label {
-  color: #6b7872;
+  color: #6B7280;
   font-size: 22rpx;
 }
 
 .withdraw-footer-title {
   margin-top: 4rpx;
-  color: #111815;
+  color: #0B1220;
   font-size: 30rpx;
   font-weight: 700;
 }
@@ -263,8 +263,8 @@
 .withdraw-clear {
   padding: 10rpx 18rpx;
   border-radius: 999rpx;
-  background: #eff6ff;
-  color: #2563eb;
+  background: #E3F3FB;
+  color: #0EA5E9;
   font-size: 23rpx;
   font-weight: 600;
 }
@@ -278,9 +278,9 @@
   height: 88rpx;
   margin-top: 20rpx;
   border-radius: 22rpx;
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  background: linear-gradient(135deg, #5B8CFF 0%, #2F6BFF 100%);
   color: #ffffff;
   font-size: 29rpx;
   font-weight: 600;
-  box-shadow: 0 8rpx 20rpx rgba(5, 150, 105, 0.24);
+  box-shadow: 0 8rpx 20rpx rgba(47, 107, 255, 0.24);
 }

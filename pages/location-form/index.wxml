@@ -13,7 +13,7 @@
         <text>位置名称</text>
         <text class="required">必填</text>
       </view>
-      <input class="box-input" value="{{form.name}}" placeholder="例如：客厅、电视柜、冬季收纳盒" placeholder-style="color:#8b9791;" bindinput="onNameInput" />
+      <input class="box-input" value="{{form.name}}" placeholder="例如：客厅、电视柜、冬季收纳盒" placeholder-style="color:#9AA3AF;" bindinput="onNameInput" />
     </view>
 
     <view class="box-field">
@@ -61,7 +61,7 @@
           <text>盒子标签</text>
           <text class="optional">选填，逗号分隔</text>
         </view>
-        <input class="box-input" value="{{form.tagsText}}" placeholder="例如：季节，衣物" placeholder-style="color:#8b9791;" bindinput="onTagsInput" />
+        <input class="box-input" value="{{form.tagsText}}" placeholder="例如：季节，衣物" placeholder-style="color:#9AA3AF;" bindinput="onTagsInput" />
       </view>
     </block>
   </view>

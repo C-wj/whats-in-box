@@ -17,15 +17,7 @@ Page({
   },
 
   goHome() {
-    wx.redirectTo({ url: '/pages/home/index' });
-  },
-
-  goSettings() {
-    wx.navigateTo({ url: '/pages/settings/index' });
-  },
-
-  goLocations() {
-    wx.navigateTo({ url: '/pages/locations/index' });
+    wx.navigateBack({ fail: () => wx.redirectTo({ url: '/pages/home/index' }) });
   },
 
   goManual() {

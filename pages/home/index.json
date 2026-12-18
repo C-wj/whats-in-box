@@ -1,4 +1,8 @@
 {
-  "navigationBarTitleText": "箱里有什么"
+  "navigationBarTitleText": "箱里有什么",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#F5F6F8",
+  "usingComponents": {
+    "tab-bar": "/components/tab-bar/index"
+  }
 }
-

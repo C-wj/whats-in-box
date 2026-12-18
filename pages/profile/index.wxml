@@ -21,7 +21,7 @@
         <text>展示名称</text>
         <text class="required">必填</text>
       </view>
-      <input class="box-input" value="{{form.profileName}}" maxlength="16" placeholder="例如：我的收纳" placeholder-style="color:#8b9791;" bindinput="onNameInput" />
+      <input class="box-input" value="{{form.profileName}}" maxlength="16" placeholder="例如：我的收纳" placeholder-style="color:#9AA3AF;" bindinput="onNameInput" />
     </view>
 
     <view class="box-field">
@@ -29,7 +29,7 @@
         <text>头像文字</text>
         <text class="optional">最多 2 字</text>
       </view>
-      <input class="box-input" value="{{form.avatarText}}" maxlength="2" placeholder="例如：箱" placeholder-style="color:#8b9791;" bindinput="onAvatarInput" />
+      <input class="box-input" value="{{form.avatarText}}" maxlength="2" placeholder="例如：箱" placeholder-style="color:#9AA3AF;" bindinput="onAvatarInput" />
     </view>
 
     <view class="box-field">
@@ -37,7 +37,7 @@
         <text>副标题</text>
         <text class="optional">选填</text>
       </view>
-      <input class="box-input" value="{{form.profileMeta}}" maxlength="28" placeholder="例如：家庭物品整理方案" placeholder-style="color:#8b9791;" bindinput="onMetaInput" />
+      <input class="box-input" value="{{form.profileMeta}}" maxlength="28" placeholder="例如：家庭物品整理方案" placeholder-style="color:#9AA3AF;" bindinput="onMetaInput" />
     </view>
   </view>
 

@@ -1,141 +1,103 @@
-<view class="page settings-page">
-  <view class="topbar" style="{{nav.topbarStyle}}">
-    <view class="topbar__title">我的</view>
+<view class="v4-page me">
+  <view class="v4-topbar" style="{{nav.topbarStyle}}">
+    <text class="v4-topbar__title">我的</text>
   </view>
 
-  <view class="profile-card card" bindtap="goProfileEdit">
-    <view class="avatar">{{profile.avatarText}}</view>
-    <view class="profile-copy">
-      <view class="profile-name">{{profile.profileName}}</view>
-      <view class="profile-meta">{{profile.profileMeta}}</view>
+  <view class="me-profile" hover-class="me-press" bindtap="goProfileEdit">
+    <view class="me-avatar">
+      <image wx:if="{{profile.avatarUrl}}" src="{{profile.avatarUrl}}" mode="aspectFill" />
+      <text wx:else>{{profile.avatarText}}</text>
     </view>
-    <view class="profile-edit-pill">编辑资料</view>
+    <view class="me-profile__copy">
+      <view class="me-profile__name">{{profile.profileName}}</view>
+      <view class="me-profile__meta">{{profile.profileMeta}}</view>
+    </view>
+    <view class="me-profile__edit">编辑</view>
   </view>
 
-  <view class="summary-card card">
-    <view class="summary-top" bindtap="goLocations">
-      <view>
-        <view class="summary-label">在库物品总数</view>
-        <view class="summary-total">{{stats.itemCount}}</view>
-      </view>
-      <view class="summary-badge">
-        <view class="app-icon app-icon--item app-icon--sm"></view>
-        <text>查看统计</text>
-      </view>
+  <view class="v4-card me-stats" bindtap="goSpace">
+    <view class="me-stat">
+      <view class="me-stat__value">{{stats.itemCount}}</view>
+      <view class="me-stat__label">东西</view>
     </view>
-    <view class="summary-grid">
-      <view class="summary-cell" bindtap="goLocations">
-        <view class="summary-num">{{stats.locationCount}}</view>
-        <view class="summary-cell-label">收纳盒</view>
-      </view>
-      <view class="summary-divider"></view>
-      <view class="summary-cell" bindtap="goLabels">
-        <view class="summary-num summary-num--blue">{{stats.labelCount}}</view>
-        <view class="summary-cell-label">启用标签</view>
-      </view>
-      <view class="summary-divider"></view>
-      <view class="summary-cell" bindtap="goReminders" data-status="upcoming">
-        <view class="summary-num summary-num--amber">{{stats.expiringCount}}</view>
-        <view class="summary-cell-label">即将过期</view>
-      </view>
-      <view class="summary-divider"></view>
-      <view class="summary-cell" bindtap="goReminders" data-status="expired">
-        <view class="summary-num summary-num--danger">{{stats.expiredCount}}</view>
-        <view class="summary-cell-label">已过期</view>
-      </view>
+    <view class="me-stat">
+      <view class="me-stat__value">{{stats.boxCount}}</view>
+      <view class="me-stat__label">盒子</view>
+    </view>
+    <view class="me-stat">
+      <view class="me-stat__value">{{stats.labelCount}}</view>
+      <view class="me-stat__label">标签</view>
+    </view>
+    <view class="me-stat" catchtap="goReminders">
+      <view class="me-stat__value {{stats.dueCount ? 'me-stat__value--warn' : ''}}">{{stats.dueCount}}</view>
+      <view class="me-stat__label">临期</view>
     </view>
   </view>
 
-  <view class="menu-section">
-    <view class="menu-heading">数据与管理</view>
-    <view class="menu-card card">
-      <button class="menu-row" bindtap="goLocations">
-        <view class="menu-badge menu-badge--green">
-          <view class="app-icon app-icon--stats app-icon--sm"></view>
-        </view>
-        <view class="menu-body">
-          <text class="menu-title">统计与空间管理</text>
-          <text class="menu-desc">管理家、房间、柜子与盒子</text>
-        </view>
-        <view class="app-icon app-icon--arrow app-icon--sm app-icon--muted"></view>
-      </button>
-      <button class="menu-row" bindtap="goLabels">
-        <view class="menu-badge menu-badge--blue">
-          <view class="app-icon app-icon--tag app-icon--sm app-icon--blue"></view>
-        </view>
-        <view class="menu-body">
-          <text class="menu-title">标签管理</text>
-          <text class="menu-desc">重命名、合并或清理标签</text>
-        </view>
-        <view class="app-icon app-icon--arrow app-icon--sm app-icon--muted"></view>
-      </button>
-      <button class="menu-row" bindtap="goReminders" data-status="upcoming">
-        <view class="menu-badge menu-badge--amber">
-          <view class="app-icon app-icon--info app-icon--sm app-icon--gold"></view>
-        </view>
-        <view class="menu-body">
-          <text class="menu-title">过期提醒</text>
-          <text class="menu-desc">查看 30 天内到期和已过期物品</text>
-        </view>
-        <view class="app-icon app-icon--arrow app-icon--sm app-icon--muted"></view>
-      </button>
-      <button class="menu-row" bindtap="exportData">
-        <view class="menu-badge menu-badge--neutral">
-          <view class="app-icon app-icon--box app-icon--sm app-icon--dark"></view>
-        </view>
-        <view class="menu-body">
-          <text class="menu-title">导出数据</text>
-          <text class="menu-desc">复制完整 JSON 备份到剪贴板</text>
-        </view>
-        <view class="app-icon app-icon--arrow app-icon--sm app-icon--muted"></view>
-      </button>
+  <view class="me-month paper">
+    <view class="me-month__title">{{monthLabel}}小结</view>
+    <view class="me-month__grid">
+      <view class="me-month__cell">
+        <view class="me-month__value">{{month.added}}</view>
+        <view class="me-month__label">新记下</view>
+      </view>
+      <view class="me-month__cell" wx:if="{{month.aiEnabled}}">
+        <view class="me-month__value">{{month.aiUsed}}</view>
+        <view class="me-month__label">AI 帮忙</view>
+      </view>
+      <view class="me-month__cell">
+        <view class="me-month__value">{{stats.dueCount}}</view>
+        <view class="me-month__label">待处理临期</view>
+      </view>
+    </view>
+    <view class="me-month__foot">{{month.added ? '东西都有了自己的家，继续保持' : '这个月还没记新东西，点下方「记一下」开始吧'}}</view>
+  </view>
+
+  <view class="v4-card me-menu">
+    <view class="me-row" hover-class="me-row-press" bindtap="goLocations">
+      <view class="me-row__icon"><image class="v4-ico v4-ico--sm" src="/assets/icons/grid-muted.svg" /></view>
+      <text class="me-row__title">房间与位置管理</text>
+      <image class="v4-ico v4-ico--xs" src="/assets/icons/chev-soft.svg" />
+    </view>
+    <view class="me-row" hover-class="me-row-press" bindtap="goLabels">
+      <view class="me-row__icon"><image class="v4-ico v4-ico--sm" src="/assets/icons/tag-muted.svg" /></view>
+      <text class="me-row__title">标签管理</text>
+      <image class="v4-ico v4-ico--xs" src="/assets/icons/chev-soft.svg" />
+    </view>
+    <view class="me-row" hover-class="me-row-press" bindtap="goReminders">
+      <view class="me-row__icon"><image class="v4-ico v4-ico--sm" src="/assets/icons/bell-muted.svg" /></view>
+      <text class="me-row__title">到期提醒</text>
+      <text class="me-row__meta" wx:if="{{stats.dueCount}}">{{stats.dueCount}} 件</text>
+      <image class="v4-ico v4-ico--xs" src="/assets/icons/chev-soft.svg" />
+    </view>
+    <view class="me-row" hover-class="me-row-press" bindtap="exportData">
+      <view class="me-row__icon"><image class="v4-ico v4-ico--sm" src="/assets/icons/download-muted.svg" /></view>
+      <text class="me-row__title">导出备份</text>
+      <text class="me-row__meta">复制 JSON</text>
+      <image class="v4-ico v4-ico--xs" src="/assets/icons/chev-soft.svg" />
     </view>
   </view>
 
-  <view class="menu-section">
-    <view class="menu-heading">系统</view>
-    <view class="menu-card card">
-      <button class="menu-row" bindtap="checkHealth">
-        <view class="menu-badge menu-badge--green">
-          <view class="app-icon app-icon--settings app-icon--sm"></view>
-        </view>
-        <view class="menu-body">
-          <text class="menu-title">服务状态</text>
-        </view>
-        <view class="status-pill {{serviceStatus === '离线' ? 'status-pill--offline' : ''}}">
-          <view class="status-dot"></view>
-          <text>{{serviceStatus}}</text>
-        </view>
-        <view class="app-icon app-icon--arrow app-icon--sm app-icon--muted"></view>
-      </button>
-      <button class="menu-row" bindtap="goAbout">
-        <view class="menu-badge menu-badge--neutral">
-          <view class="app-icon app-icon--info app-icon--sm app-icon--dark"></view>
-        </view>
-        <view class="menu-body">
-          <text class="menu-title">关于箱里有什么</text>
-        </view>
-        <view class="app-icon app-icon--arrow app-icon--sm app-icon--muted"></view>
-      </button>
+  <view class="v4-card me-menu">
+    <view class="me-row" hover-class="me-row-press" bindtap="checkHealth">
+      <view class="me-row__icon"><image class="v4-ico v4-ico--sm" src="/assets/icons/info-muted.svg" /></view>
+      <text class="me-row__title">服务状态</text>
+      <view class="me-status {{serviceStatus === '离线' ? 'me-status--off' : ''}}">
+        <view class="me-status__dot"></view>
+        <text>{{serviceStatus}}</text>
+      </view>
+    </view>
+    <view class="me-row" hover-class="me-row-press" bindtap="goAbout">
+      <view class="me-row__icon"><image class="v4-ico v4-ico--sm" src="/assets/icons/sparkle-brand.svg" /></view>
+      <text class="me-row__title">关于箱里有什么</text>
+      <image class="v4-ico v4-ico--xs" src="/assets/icons/chev-soft.svg" />
+    </view>
+    <view class="me-row" hover-class="me-row-press" wx:if="{{!isLoggedIn}}" bindtap="login">
+      <view class="me-row__icon"><image class="v4-ico v4-ico--sm" src="/assets/icons/check-sage.svg" /></view>
+      <text class="me-row__title">重新登录</text>
+      <image class="v4-ico v4-ico--xs" src="/assets/icons/chev-soft.svg" />
     </view>
   </view>
 
-  <view class="bottom-nav">
-    <view class="bottom-nav__item" bindtap="goHome">
-      <image class="bottom-nav__icon" src="/assets/tab/home.svg" mode="aspectFit" />
-      <text class="bottom-nav__label">首页</text>
-    </view>
-    <view class="bottom-nav__item" bindtap="goScan">
-      <image class="bottom-nav__icon" src="/assets/tab/scan.svg" mode="aspectFit" />
-      <text class="bottom-nav__label">扫描</text>
-    </view>
-    <view class="bottom-nav__item" bindtap="goLocations">
-      <image class="bottom-nav__icon" src="/assets/tab/stats.svg" mode="aspectFit" />
-      <text class="bottom-nav__label">统计</text>
-    </view>
-    <view class="bottom-nav__item bottom-nav__item--active">
-      <image class="bottom-nav__icon" src="/assets/tab/me-active.svg" mode="aspectFit" />
-      <text class="bottom-nav__label">我的</text>
-    </view>
-  </view>
+  <tab-bar active="me" />
 </view>

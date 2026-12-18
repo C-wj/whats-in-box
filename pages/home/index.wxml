@@ -1,175 +1,132 @@
-<view class="page home-page">
-  <view class="topbar" style="{{nav.topbarStyle}}">
-    <view class="topbar__brand">
-      <view class="topbar__logo">
-        <view class="app-icon app-icon--box app-icon--light app-icon--sm"></view>
-      </view>
-      <view class="topbar__title">箱里有什么</view>
-    </view>
-    <view class="topbar__actions">
-      <view class="icon-btn icon-btn--bell" bindtap="goReminders"></view>
-      <view class="icon-btn icon-btn--gear" bindtap="goSettings"></view>
-    </view>
+<view class="v4-page home">
+  <view class="v4-topbar" style="{{nav.topbarStyle}}">
+    <text>{{greetingText}}</text>
   </view>
 
-  <view class="home-overview">
-    <view class="overview-card" bindtap="goLocations">
-      <view class="overview-item">
-        <view class="overview-num">{{stats.boxCount}}</view>
-        <view class="overview-label">收纳盒</view>
+  <block wx:if="{{!isEmpty}}">
+    <view class="home-hero">
+      <view class="home-title">今天要找<view>点什么？</view></view>
+      <image class="home-hero__art" src="/assets/box/kraft.svg" mode="aspectFit" />
+      <image class="home-hero__spark" src="/assets/icons/sparkle-honey.svg" mode="aspectFit" />
+    </view>
+
+    <view class="v4-search home-search" hover-class="home-press" bindtap="goSearch">
+      <image class="v4-ico" src="/assets/icons/search-brand.svg" />
+      <text class="v4-search__text">试试「充电线放哪了」</text>
+      <view class="v4-search__tool" catchtap="goSearch">
+        <image class="v4-ico v4-ico--sm" src="/assets/icons/mic-muted.svg" />
       </view>
-      <view class="overview-divider"></view>
-      <view class="overview-item">
-        <view class="overview-num overview-num--dark">{{stats.itemCount}}</view>
-        <view class="overview-label">在库物品</view>
-      </view>
-      <view class="overview-divider"></view>
-      <view class="overview-item">
-        <view class="overview-num overview-num--blue">{{stats.locationCount}}</view>
-        <view class="overview-label">空间位置</view>
+      <view class="v4-search__tool" catchtap="goScan">
+        <image class="v4-ico v4-ico--sm" src="/assets/icons/scan-muted.svg" />
       </view>
     </view>
-  </view>
 
-  <view class="search-shell home-search" bindtap="goSearch">
-    <view class="search-icon app-icon app-icon--search app-icon--muted"></view>
-    <input
-      class="search-input"
-      placeholder="搜索盒子、物品或标签..."
-      placeholder-style="color:#8b9791;"
-      confirm-type="search"
-      value="{{query}}"
-      catchtap="noop"
-      bindinput="onQueryInput"
-      bindconfirm="onSearchConfirm"
-    />
-    <view class="search-go" catchtap="goSearch">搜索</view>
-  </view>
-
-  <scroll-view class="chip-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
-    <view class="chip-row">
-      <view
-        wx:for="{{filters}}"
-        wx:key="key"
-        class="chip {{item.key === activeFilterKey ? 'chip--active' : ''}}"
-        bindtap="onFilterTap"
-        data-key="{{item.key}}"
-      >
-        {{item.label}}
+    <scroll-view class="home-recent-scroll" scroll-x enable-flex show-scrollbar="{{false}}" wx:if="{{recentSearches.length}}">
+      <view class="home-recent">
+        <text class="home-recent__label">最近找过</text>
+        <view class="home-recent__chip" hover-class="home-press" wx:for="{{recentSearches}}" wx:key="*this" data-q="{{item}}" bindtap="goSearch">{{item}}</view>
       </view>
+    </scroll-view>
+
+    <view class="home-due" hover-class="home-press" wx:if="{{dueCount}}" bindtap="goReminders">
+      <view class="home-due__faces">
+        <view class="home-due__face" wx:for="{{dueEmojis}}" wx:key="index">{{item}}</view>
+      </view>
+      <view class="home-due__copy">
+        <view class="home-due__title">{{dueCount}} 件东西快过期了</view>
+        <view class="home-due__sub">{{dueSummary}}</view>
+      </view>
+      <image class="v4-ico v4-ico--sm" src="/assets/icons/chev-honey.svg" />
     </view>
-  </scroll-view>
 
-  <view class="list-head">
-    <view class="list-head__title">{{isRecentMode ? '最近更新的物品' : activeFilterLabel}}</view>
-    <view class="list-head__count">{{isRecentMode ? recentItems.length + ' 件' : boxCards.length + ' 个盒子'}}</view>
-  </view>
-
-  <view class="item-list main-item-list" wx:if="{{isRecentMode && recentItems.length}}">
-    <view class="item-row home-item-row" wx:for="{{recentItems}}" wx:key="id" bindtap="goItemDetail" data-id="{{item.id}}">
-      <view class="thumb">
-        <image wx:if="{{item.imageUrl}}" src="{{item.imageUrl}}" mode="aspectFill" />
-        <text wx:else>{{item.initial}}</text>
-      </view>
-      <view class="item-main">
-        <view class="home-item-top">
-          <view class="item-title">{{item.name}}</view>
-          <view class="qty-badge">×{{item.quantity || 1}}</view>
-        </view>
-        <view class="home-item-loc">
-          <view class="app-icon app-icon--place app-icon--sm app-icon--muted"></view>
-          <text>{{item.locationPath || '未分配位置'}}</text>
-        </view>
-        <view class="home-item-foot">
-          <view class="home-item-tags" wx:if="{{item.tags && item.tags.length}}">
-            <text class="mini-tag" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this" wx:if="{{index < 2}}">{{tag}}</text>
-          </view>
-          <text class="home-item-time">{{item.updatedLabel}}</text>
-        </view>
-      </view>
+    <view class="v4-section-head" wx:if="{{commonBoxes.length}}">
+      <text class="v4-section-title">常用的盒子</text>
+      <text class="v4-section-action" bindtap="goSpace">全部 {{boxCount}} 个</text>
     </view>
-  </view>
-
-  <view class="box-list" wx:elif="{{!isRecentMode && boxCards.length}}">
-    <view
-      class="box-card"
-      wx:for="{{boxCards}}"
-      wx:key="id"
-      bindtap="goLocationDetail"
-      data-id="{{item.id}}"
-      data-name="{{item.name}}"
-      data-path="{{item.path}}"
-    >
-      <view class="box-thumb">
-        <image wx:if="{{item.coverUrl}}" src="{{item.coverUrl}}" mode="aspectFill" />
-        <text wx:else>{{item.initial}}</text>
-      </view>
-      <view class="box-main">
-        <view class="box-top">
-          <view class="box-title-row">
-            <view class="box-title">{{item.name}}</view>
-            <view class="app-icon app-icon--arrow app-icon--sm app-icon--muted"></view>
-          </view>
-          <view class="box-location">
-            <view class="app-icon app-icon--place app-icon--sm app-icon--muted"></view>
-            <text>{{item.path}}</text>
-          </view>
-          <view class="box-tags" wx:if="{{item.tags && item.tags.length}}">
-            <text class="mini-tag" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this" wx:if="{{index < 3}}">{{tag}}</text>
-          </view>
-        </view>
-        <view class="box-foot">
-          <text class="box-count">{{item.itemCount || 0}} 件物品</text>
-          <text class="box-updated">更新于 {{item.updatedLabel}}</text>
-        </view>
-      </view>
-    </view>
-  </view>
-
-  <view class="empty home-empty" wx:else>
-    <view class="empty-title">{{isRecentMode ? '还没有最近物品' : (allBoxCards.length ? '当前筛选下没有盒子' : '还没有收纳盒')}}</view>
-    <view>{{isRecentMode ? '添加或更新物品后会出现在这里。' : (allBoxCards.length ? '试试切换其他房间或点击全部查看。' : '点击右下角“+”新建盒子，或直接一键导入常用收纳模板。')}}</view>
-    <view class="starter-section" wx:if="{{!isRecentMode && !allBoxCards.length}}">
-      <view class="starter-title">一键导入新手模板</view>
-      <view class="starter-list">
+    <scroll-view class="home-boxes-scroll" scroll-x enable-flex show-scrollbar="{{false}}" wx:if="{{commonBoxes.length}}">
+      <view class="home-boxes">
         <view
-          class="starter-card"
-          wx:for="{{starterTemplates}}"
+          class="home-box"
+          hover-class="home-press"
+          wx:for="{{commonBoxes}}"
           wx:key="id"
-          bindtap="applyStarterTemplate"
+          style="background:{{item.tint.soft}};"
           data-id="{{item.id}}"
           data-name="{{item.name}}"
+          data-path="{{item.crumb}}"
+          bindtap="goBox"
         >
-          <view class="starter-card__head">
-            <text class="starter-card__name">{{item.name}}</text>
-            <text class="starter-card__action">{{applyingTemplateId === item.id ? '创建中...' : '一键生成'}}</text>
+          <image class="home-box__art" src="{{item.art}}" mode="aspectFit" />
+          <view class="home-box__name">{{item.name}}</view>
+          <view class="home-box__meta" style="color:{{item.tint.ink}};">{{item.itemCount}} 件 · {{item.roomName || '未分房间'}}</view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="v4-section-head" wx:if="{{recentItems.length}}">
+      <text class="v4-section-title">最近动过</text>
+    </view>
+    <view class="v4-card home-activity" wx:if="{{recentItems.length}}">
+      <view class="home-activity__row" hover-class="home-row-press" wx:for="{{recentItems}}" wx:key="id" data-id="{{item.id}}" bindtap="goItemDetail">
+        <view class="v4-emoji">
+          <image wx:if="{{item.imageUrl}}" src="{{item.imageUrl}}" mode="aspectFill" />
+          <text wx:else>{{item.emoji}}</text>
+        </view>
+        <view class="home-activity__copy">
+          <view class="home-activity__line">
+            <text class="home-verb {{item.verb === '放入' ? 'home-verb--in' : 'home-verb--update'}}">{{item.verb}}</text>
+            <text class="home-activity__name">{{item.name}} ×{{item.quantity}}</text>
           </view>
-          <view class="starter-card__desc">{{item.description}}</view>
+          <view class="home-activity__sub">{{item.boxName}} · {{item.timeLabel}}</view>
         </view>
       </view>
     </view>
-  </view>
 
-  <view class="home-fab" bindtap="goNewItem">
-    <view class="app-icon app-icon--add app-icon--light app-icon--lg"></view>
-  </view>
+    <view class="v4-empty home-soft-empty" wx:if="{{!loading && !recentItems.length && commonBoxes.length}}">
+      <view class="v4-empty__title">盒子建好啦</view>
+      <view>点底部「记一下」，拍一张箱子里的照片就能开始</view>
+    </view>
+  </block>
 
-  <view class="bottom-nav">
-    <view class="bottom-nav__item bottom-nav__item--active">
-      <image class="bottom-nav__icon" src="/assets/tab/home-active.svg" mode="aspectFit" />
-      <text class="bottom-nav__label">首页</text>
+  <block wx:else>
+    <view class="onboard-hero paper">
+      <image class="onboard-box onboard-box--a" src="/assets/box/peach.svg" mode="aspectFit" />
+      <image class="onboard-box onboard-box--b" src="/assets/box/sky.svg" mode="aspectFit" />
+      <image class="onboard-box onboard-box--c" src="/assets/box/sage.svg" mode="aspectFit" />
+      <image class="onboard-box onboard-box--d" src="/assets/box/butter.svg" mode="aspectFit" />
+      <image class="onboard-spark onboard-spark--a" src="/assets/icons/sparkle-honey.svg" mode="aspectFit" />
+      <image class="onboard-spark onboard-spark--b" src="/assets/icons/sparkle-brand.svg" mode="aspectFit" />
     </view>
-    <view class="bottom-nav__item" bindtap="goScan">
-      <image class="bottom-nav__icon" src="/assets/tab/scan.svg" mode="aspectFit" />
-      <text class="bottom-nav__label">扫描</text>
+    <view class="onboard-title">给家里每个箱子<view>建一份小清单</view></view>
+    <view class="onboard-desc">拍一张照片，AI 帮你列出箱子里有什么。下次找东西，搜一下就知道在哪。</view>
+    <button class="v4-btn v4-btn--primary onboard-cta" hover-class="home-press" bindtap="goCreateFirstBox">
+      <image class="v4-ico" src="/assets/icons/camera-white.svg" />
+      <text>拍下第一个箱子</text>
+    </button>
+    <view class="onboard-or">或者从模板开始</view>
+    <view class="onboard-templates">
+      <view
+        class="v4-card onboard-tpl"
+        hover-class="home-press"
+        wx:for="{{templates}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        data-name="{{item.name}}"
+        bindtap="applyStarterTemplate"
+      >
+        <view class="onboard-tpl__arts">
+          <image class="onboard-tpl__art onboard-tpl__art--a" src="{{item.arts[0]}}" mode="aspectFit" />
+          <image class="onboard-tpl__art onboard-tpl__art--b" src="{{item.arts[1]}}" mode="aspectFit" />
+          <image class="onboard-tpl__art onboard-tpl__art--c" src="{{item.arts[2]}}" mode="aspectFit" />
+        </view>
+        <view class="onboard-tpl__copy">
+          <view class="onboard-tpl__name">{{item.name}}</view>
+          <view class="onboard-tpl__desc">{{item.description}}</view>
+        </view>
+        <view class="onboard-tpl__btn">{{applyingTemplateId === item.id ? '生成中' : '用这个'}}</view>
+      </view>
     </view>
-    <view class="bottom-nav__item" bindtap="goLocations">
-      <image class="bottom-nav__icon" src="/assets/tab/stats.svg" mode="aspectFit" />
-      <text class="bottom-nav__label">统计</text>
-    </view>
-    <view class="bottom-nav__item" bindtap="goSettings">
-      <image class="bottom-nav__icon" src="/assets/tab/me.svg" mode="aspectFit" />
-      <text class="bottom-nav__label">我的</text>
-    </view>
-  </view>
+  </block>
+
+  <tab-bar active="home" />
 </view>

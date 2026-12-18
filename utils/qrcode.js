@@ -64,7 +64,7 @@ function drawQrCode(page, canvasId, value, size) {
 
   ctx.setFillStyle('#ffffff');
   ctx.fillRect(0, 0, size, size);
-  ctx.setFillStyle('#111515');
+  ctx.setFillStyle('#0B1220');
 
   matrix.forEach((row, y) => {
     row.forEach((dark, x) => {
@@ -83,10 +83,10 @@ function drawQrCode(page, canvasId, value, size) {
 }
 
 function drawLabelCard(page, canvasId, options, done) {
-  const width = (options && options.width) || 260;
-  const height = (options && options.height) || 340;
-  const title = truncateText((options && options.title) || '收纳标签', 14);
-  const subtitle = truncateText((options && options.subtitle) || '箱里有什么', 20);
+  const width = (options && options.width) || 230;
+  const height = (options && options.height) || 296;
+  const title = truncateText((options && options.title) || '收纳标签', 13);
+  const subtitle = truncateText((options && options.subtitle) || '箱里有什么', 18);
   const badge = (options && options.badge) || '标签';
   const value = (options && options.value) || '';
   const matrix = createQrMatrix(value);
@@ -96,44 +96,44 @@ function drawLabelCard(page, canvasId, options, done) {
   ctx.fillRect(0, 0, width, height);
 
   // Outer printable cut frame
-  ctx.setStrokeStyle('#d5dfda');
-  ctx.setLineWidth(1.5);
-  ctx.strokeRect(8, 8, width - 16, height - 16);
+  ctx.setStrokeStyle('#D5D9E0');
+  ctx.setLineWidth(1.2);
+  ctx.strokeRect(7, 7, width - 14, height - 14);
 
-  // Top accent bar
-  ctx.setFillStyle('#059669');
-  ctx.fillRect(16, 16, width - 32, 34);
+  // Top emerald accent bar
+  ctx.setFillStyle('#2F6BFF');
+  ctx.fillRect(14, 14, width - 28, 30);
   ctx.setFillStyle('#ffffff');
-  ctx.setFontSize(13);
+  ctx.setFontSize(12);
   ctx.setTextAlign('left');
-  ctx.fillText('箱里有什么', 26, 38);
+  ctx.fillText('箱里有什么', 22, 33);
   ctx.setTextAlign('right');
-  ctx.setFontSize(11);
-  ctx.fillText(badge, width - 26, 38);
+  ctx.setFontSize(10);
+  ctx.fillText(badge, width - 22, 33);
 
   // Title & location subtitle
   ctx.setTextAlign('center');
-  ctx.setFillStyle('#111815');
-  ctx.setFontSize(17);
-  ctx.fillText(title, width / 2, 76);
+  ctx.setFillStyle('#0B1220');
+  ctx.setFontSize(16);
+  ctx.fillText(title, width / 2, 66);
 
-  ctx.setFillStyle('#6b7872');
+  ctx.setFillStyle('#6B7280');
   ctx.setFontSize(11);
-  ctx.fillText(subtitle, width / 2, 96);
+  ctx.fillText(subtitle, width / 2, 84);
 
-  // QR code area
-  const qrSize = 186;
+  // Proportional QR code area
+  const qrSize = Math.min(width - 66, height - 136);
   const qrX = Math.round((width - qrSize) / 2);
-  const qrY = 110;
+  const qrY = 96;
   const quiet = 3;
   const moduleCount = matrix.length + quiet * 2;
   const moduleSize = qrSize / moduleCount;
 
-  ctx.setFillStyle('#f8faf9');
+  ctx.setFillStyle('#F5F6F8');
   ctx.fillRect(qrX - 6, qrY - 6, qrSize + 12, qrSize + 12);
   ctx.setFillStyle('#ffffff');
   ctx.fillRect(qrX, qrY, qrSize, qrSize);
-  ctx.setFillStyle('#111815');
+  ctx.setFillStyle('#0B1220');
 
   matrix.forEach((row, y) => {
     row.forEach((dark, x) => {
@@ -150,10 +150,10 @@ function drawLabelCard(page, canvasId, options, done) {
   });
 
   // Footer hint
-  ctx.setFillStyle('#6b7872');
-  ctx.setFontSize(11);
+  ctx.setFillStyle('#6B7280');
+  ctx.setFontSize(10);
   ctx.setTextAlign('center');
-  ctx.fillText('打开「箱里有什么」小程序扫码查看', width / 2, height - 20);
+  ctx.fillText('打开「箱里有什么」小程序扫码查看', width / 2, height - 16);
 
   ctx.draw(false, () => {
     if (typeof done === 'function') {
@@ -195,7 +195,7 @@ function saveCanvasToAlbum(page, canvasId, width, height) {
                   title: '需要相册权限',
                   content: '保存二维码标签图需要访问系统相册，是否前往设置开启？',
                   confirmText: '去设置',
-                  confirmColor: '#059669',
+                  confirmColor: '#2F6BFF',
                   success(modalRes) {
                     if (modalRes.confirm) {
                       wx.openSetting({});
@@ -474,10 +474,109 @@ function initTables() {
   }
 }
 
+function wrapByChars(text, perLine, maxLines) {
+  const value = String(text || '').trim();
+  const lines = [];
+  for (let i = 0; i < value.length && lines.length < maxLines; i += perLine) {
+    lines.push(value.slice(i, i + perLine));
+  }
+  if (value.length > perLine * maxLines && lines.length) {
+    const last = lines[lines.length - 1];
+    lines[lines.length - 1] = `${last.slice(0, Math.max(0, perLine - 1))}…`;
+  }
+  return lines;
+}
+
+// 横版盒子标签（适配 70×50mm 标签纸）：左侧二维码，右侧盒名、位置和物品预览。
+function drawBoxLabel(page, canvasId, options, done) {
+  const width = (options && options.width) || 308;
+  const height = (options && options.height) || 220;
+  const value = (options && options.value) || '';
+  const badge = (options && options.badge) || '';
+  const titleLines = wrapByChars((options && options.title) || '收纳盒', 7, 2);
+  const crumb = truncateText((options && options.subtitle) || '', 11);
+  const previewLines = wrapByChars((options && options.preview) || '', 11, 2);
+  const matrix = createQrMatrix(value);
+  const ctx = wx.createCanvasContext(canvasId, page);
+
+  ctx.setFillStyle('#ffffff');
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.setStrokeStyle('#D5D9E0');
+  ctx.setLineWidth(1.2);
+  ctx.setLineDash([5, 4], 0);
+  ctx.strokeRect(6, 6, width - 12, height - 12);
+  ctx.setLineDash([], 0);
+
+  const qrSize = Math.min(height - 44, 150);
+  const qrX = 18;
+  const qrY = Math.round((height - qrSize) / 2);
+  const quiet = 2;
+  const moduleCount = matrix.length + quiet * 2;
+  const moduleSize = qrSize / moduleCount;
+  ctx.setFillStyle('#0B1220');
+  matrix.forEach((row, y) => {
+    row.forEach((dark, x) => {
+      if (!dark) {
+        return;
+      }
+      ctx.fillRect(
+        qrX + Math.round((x + quiet) * moduleSize),
+        qrY + Math.round((y + quiet) * moduleSize),
+        Math.ceil(moduleSize),
+        Math.ceil(moduleSize),
+      );
+    });
+  });
+
+  const textX = qrX + qrSize + 14;
+  let cursorY = 38;
+  ctx.setTextAlign('left');
+  ctx.setFillStyle('#1F54E0');
+  ctx.setFontSize(11);
+  ctx.fillText(badge ? `箱里有什么 · ${badge}` : '箱里有什么', textX, cursorY);
+
+  cursorY += 26;
+  ctx.setFillStyle('#0B1220');
+  ctx.setFontSize(19);
+  titleLines.forEach((line) => {
+    ctx.fillText(line, textX, cursorY);
+    cursorY += 24;
+  });
+
+  if (crumb) {
+    cursorY += 2;
+    ctx.setFillStyle('#4B5563');
+    ctx.setFontSize(11);
+    ctx.fillText(crumb, textX, cursorY);
+    cursorY += 18;
+  }
+
+  if (previewLines.length) {
+    ctx.setFillStyle('#6B7280');
+    ctx.setFontSize(10);
+    previewLines.forEach((line) => {
+      ctx.fillText(line, textX, cursorY);
+      cursorY += 15;
+    });
+  }
+
+  ctx.setFillStyle('#9AA3AF');
+  ctx.setFontSize(9);
+  ctx.fillText('微信扫码看看里面有什么', textX, height - 20);
+
+  ctx.draw(false, () => {
+    if (typeof done === 'function') {
+      done();
+    }
+  });
+}
+
 module.exports = {
   buildQrUrl,
   drawQrCode,
   drawLabelCard,
+  drawBoxLabel,
   saveCanvasToAlbum,
   resolveQrTarget,
 };

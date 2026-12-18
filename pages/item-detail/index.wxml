@@ -1,116 +1,109 @@
-<view class="item-detail-page">
-  <view class="item-topbar" style="{{nav.subTopbarStyle}}">
-    <view class="item-nav-btn" bindtap="goBack">
-      <view class="app-icon app-icon--back app-icon--dark"></view>
+<view class="v4-page v4-page--sub item" style="{{contentStyle}}">
+  <view class="v4-subnav" style="{{subnavStyle}}">
+    <view class="v4-subnav__back" hover-class="item-press" bindtap="goBack">
+      <image class="v4-ico v4-ico--sm" src="/assets/icons/back-ink.svg" />
     </view>
-    <view class="item-top-title">物品详情</view>
-    <view class="item-nav-btn" bindtap="editItem">
-      <view class="app-icon app-icon--edit"></view>
+    <view class="v4-subnav__title">物品详情</view>
+  </view>
+
+  <view class="item-hero">
+    <view class="item-hero__visual" style="background:{{tint.soft}};" bindtap="previewImage">
+      <image wx:if="{{item.imageUrl}}" src="{{item.imageUrl}}" mode="aspectFill" />
+      <text wx:else>{{emoji}}</text>
+    </view>
+    <view class="item-hero__name">{{item.name}}</view>
+    <view class="item-hero__note" wx:if="{{item.note}}">{{item.note}}</view>
+  </view>
+
+  <view class="item-place" hover-class="item-press" style="background:{{tint.soft}};" bindtap="goBox">
+    <image class="item-place__art" src="{{tint.art}}" mode="aspectFit" />
+    <view class="item-place__copy">
+      <view class="item-place__label" style="color:{{tint.ink}};">放在</view>
+      <view class="item-place__path">{{place.crumb || '还没放到盒子里'}}</view>
+    </view>
+    <image class="v4-ico v4-ico--sm" src="/assets/icons/chev-muted.svg" />
+  </view>
+
+  <view class="v4-card item-qty">
+    <view class="item-qty__label">现在还有</view>
+    <view class="item-qty__value">{{item.quantity}}<text class="item-qty__unit">个</text></view>
+    <view class="item-qty__actions">
+      <button class="v4-btn v4-btn--primary item-qty__btn" hover-class="item-press" disabled="{{busy || item.quantity <= 0}}" bindtap="takeOne">
+        <image class="v4-ico v4-ico--sm" src="/assets/icons/out-white.svg" />
+        <text>拿走 1 个</text>
+      </button>
+      <button class="v4-btn v4-btn--ghost item-qty__btn" hover-class="item-press" disabled="{{busy}}" bindtap="putBackOne">放回 1 个</button>
     </view>
   </view>
 
-  <view class="item-hero" style="{{heroOffsetStyle}}">
-    <image wx:if="{{item.imageUrl}}" src="{{item.imageUrl}}" mode="aspectFill" />
-    <view wx:else class="item-hero__fallback">
-      <view class="item-hero__initial">{{item.initial}}</view>
+  <view class="item-expiry item-expiry--{{expiry.level}}" wx:if="{{expiry}}">
+    <view class="item-expiry__icon">
+      <image class="v4-ico" src="/assets/icons/clock-{{expiry.level === 'over' ? 'danger' : (expiry.level === 'soon' || expiry.level === 'ok' ? 'sage' : 'honey')}}.svg" />
     </view>
-    <view class="hero-qr-btn" bindtap="showQr">
-      <view class="app-icon app-icon--qr app-icon--sm app-icon--dark"></view>
-      <text>二维码</text>
+    <view class="item-expiry__copy">
+      <view class="item-expiry__title">{{item.expireLabel}} 到期</view>
+      <view class="item-expiry__sub">{{expiry.label}}</view>
     </view>
+    <view class="item-expiry__btn" wx:if="{{subscribeEnabled && expiry.level !== 'over'}}" hover-class="item-press" bindtap="subscribeReminder">微信提醒我</view>
   </view>
 
-  <view class="item-info-card">
-    <view class="item-info-head">
-      <view class="item-detail-title">{{item.name}}</view>
-      <view class="qty-pill">数量 ×{{item.quantity}}</view>
-    </view>
-
-    <view class="stored-line">
-      <view class="app-icon app-icon--place app-icon--sm"></view>
-      <text>{{item.locationPath || '未分配位置'}}</text>
-    </view>
-
-    <view class="item-tag-row" wx:if="{{item.tags && item.tags.length}}">
-      <text class="item-tag-chip" wx:for="{{item.tags}}" wx:key="*this">{{item}}</text>
-    </view>
-
-    <view class="remarks-block">
-      <view class="remarks-label">备注说明</view>
-      <view class="remarks-copy">{{item.note || '暂无备注'}}</view>
-    </view>
-  </view>
-
-  <view class="spec-card">
-    <view class="spec-row">
-      <view class="spec-left">
-        <view class="spec-icon spec-icon--blue">
-          <view class="app-icon app-icon--refresh app-icon--sm app-icon--blue"></view>
-        </view>
-        <text class="spec-label">最近更新</text>
+  <view class="v4-card item-info">
+    <view class="item-info__row" wx:if="{{item.tags.length}}">
+      <text class="item-info__key">标签</text>
+      <view class="item-info__tags">
+        <text class="v4-tag" wx:for="{{item.tags}}" wx:key="*this">#{{item}}</text>
       </view>
-      <view class="spec-value">{{item.updatedLabel || '刚刚'}}</view>
     </view>
-    <view class="spec-row">
-      <view class="spec-left">
-        <view class="spec-icon spec-icon--amber">
-          <view class="app-icon app-icon--info app-icon--sm app-icon--gold"></view>
-        </view>
-        <text class="spec-label">过期时间</text>
-      </view>
-      <view class="spec-value {{item.expireLabel ? 'spec-value--warn' : ''}}">{{item.expireLabel || '未设置'}}</view>
+    <view class="item-info__row" wx:if="{{createdLabel}}">
+      <text class="item-info__key">记下于</text>
+      <text class="item-info__val">{{createdLabel}}</text>
     </view>
-    <view class="spec-row">
-      <view class="spec-left">
-        <view class="spec-icon spec-icon--green">
-          <view class="app-icon app-icon--tag app-icon--sm"></view>
-        </view>
-        <text class="spec-label">标签</text>
+    <view class="item-info__row">
+      <text class="item-info__key">最近动过</text>
+      <text class="item-info__val">{{updatedLabel}}</text>
+    </view>
+    <view class="item-info__row" hover-class="item-row-press" bindtap="showQr">
+      <text class="item-info__key">物品二维码</text>
+      <view class="item-info__link">
+        <text>生成标签</text>
+        <image class="v4-ico v4-ico--xs" src="/assets/icons/chev-soft.svg" />
       </view>
-      <view class="spec-value">{{item.tagsText || '暂无标签'}}</view>
     </view>
   </view>
 
-  <view class="move-section">
-    <view class="move-section-title">快速调整位置</view>
-    <picker mode="selector" range="{{locationNames}}" value="{{locationIndex}}" bindchange="onLocationChange">
-      <view class="stored-card {{canMove ? 'stored-card--ready' : ''}}">
-        <view class="stored-icon">
-          <view class="app-icon app-icon--box app-icon--blue"></view>
-        </view>
-        <view class="stored-copy">
-          <view class="stored-label">目标位置</view>
-          <view class="stored-title">{{selectedLocation.path || item.locationPath || '请选择位置'}}</view>
-          <view class="stored-hint">{{canMove ? '已选新位置，点击下方“确认移动”生效' : '点击此处选择其他收纳盒或房间'}}</view>
-        </view>
-        <view class="app-icon app-icon--arrow app-icon--sm app-icon--muted"></view>
+  <view class="item-bottom">
+    <picker mode="selector" range="{{locationNames}}" bindchange="onMovePick" disabled="{{!locationNames.length}}">
+      <view class="v4-btn v4-btn--ghost item-bottom__btn">
+        <image class="v4-ico v4-ico--sm" src="/assets/icons/move-muted.svg" />
+        <text>换个地方放</text>
       </view>
     </picker>
+    <view class="v4-btn v4-btn--ghost item-bottom__btn" hover-class="item-press" bindtap="editItem">
+      <image class="v4-ico v4-ico--sm" src="/assets/icons/edit-muted.svg" />
+      <text>编辑</text>
+    </view>
+    <view class="v4-btn v4-btn--danger item-bottom__btn item-bottom__btn--icon" hover-class="item-press" bindtap="deleteItem">
+      <image class="v4-ico v4-ico--sm" src="/assets/icons/trash-danger.svg" />
+    </view>
   </view>
 
-  <view class="bottom-actions">
-    <button class="delete-btn" bindtap="deleteItem">
-      <view class="app-icon app-icon--delete app-icon--danger"></view>
-    </button>
-    <button class="move-action {{canMove ? 'move-action--ready' : ''}}" bindtap="moveItem" loading="{{isMoving}}" disabled="{{isMoving}}">
-      <view class="app-icon app-icon--move app-icon--sm"></view>
-      <text>确认移动</text>
-    </button>
-    <button class="edit-action" bindtap="editItem">
-      <view class="app-icon app-icon--edit app-icon--light app-icon--sm"></view>
-      <text>编辑详情</text>
-    </button>
-  </view>
-
-  <view class="qr-mask" wx:if="{{qrVisible}}" bindtap="hideQr">
-    <view class="qr-card" catchtap="noop">
-      <view class="qr-title">物品二维码标签</view>
-      <view class="qr-sub">可保存到相册直接打印贴标，扫码打开“{{item.name}}”</view>
-      <canvas class="qr-canvas qr-canvas--label" canvas-id="itemQrCanvas"></canvas>
-      <view class="qr-code-text">{{qrCode}}</view>
-      <view class="qr-actions">
-        <button class="qr-btn" bindtap="copyQr">复制链接</button>
-        <button class="qr-btn qr-btn--primary" bindtap="saveQrLabel" loading="{{savingQr}}" disabled="{{savingQr}}">保存标签图</button>
+  <view class="v4-sheet-mask" wx:if="{{qrVisible}}" bindtap="hideQr">
+    <view class="v4-sheet v4-sheet--still" catchtap="noop">
+      <view class="v4-sheet__handle"></view>
+      <view class="v4-sheet__head">
+        <view>
+          <view class="v4-sheet__title">物品二维码标签</view>
+          <view class="v4-sheet__sub">贴在东西上，扫码直达这件物品</view>
+        </view>
+        <view class="v4-sheet__close" hover-class="item-press" bindtap="hideQr">
+          <image class="v4-ico v4-ico--sm" src="/assets/icons/close-muted.svg" />
+        </view>
+      </view>
+      <view class="item-qr-stage">
+        <canvas class="item-qr-canvas" canvas-id="itemQrCanvas"></canvas>
+      </view>
+      <view class="item-qr-actions">
+        <button class="v4-btn v4-btn--primary" hover-class="item-press" loading="{{savingQr}}" disabled="{{savingQr}}" bindtap="saveQrLabel">保存到相册</button>
       </view>
     </view>
   </view>

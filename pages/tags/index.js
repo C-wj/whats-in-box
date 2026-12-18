@@ -71,7 +71,7 @@ Page({
       title: '删除标签',
       content: `确认从所有盒子和物品中移除“${name}”？`,
       confirmText: '删除',
-      confirmColor: '#ba1a1a',
+      confirmColor: '#C73A3F',
       success: async (res) => {
         if (!res.confirm) {
           return;

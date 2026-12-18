@@ -1,156 +1,178 @@
-<view class="page ai-page">
-  <view class="topbar" style="{{nav.subTopbarStyle}}">
-    <view class="nav-btn" bindtap="goBack">
-      <view class="app-icon app-icon--back app-icon--dark"></view>
+<view class="v4-page v4-page--sub ai" style="{{contentStyle}}">
+  <view class="v4-subnav" style="{{subnavStyle}}">
+    <view class="v4-subnav__back" hover-class="ai-press" bindtap="goBack">
+      <image class="v4-ico v4-ico--sm" src="/assets/icons/back-ink.svg" />
     </view>
-    <view class="topbar__title">AI 智能录入</view>
-    <view class="nav-link" bindtap="goManual">手动</view>
+    <view class="v4-subnav__title">{{draftItems.length ? 'AI 帮你整理好了' : (mode === 'vision' ? '拍一拍' : '说一说')}}</view>
   </view>
 
-  <view class="quota-banner" wx:if="{{quotaLoaded}}">
-    <view class="quota-banner__left">
-      <view class="quota-dot {{quota.enabled ? 'quota-dot--on' : 'quota-dot--off'}}"></view>
-      <text wx:if="{{quota.enabled}}">本月剩余 {{quota.remaining}} / {{quota.monthlyLimit}} 次</text>
-      <text wx:else>后端暂未配置 AI 密钥，请先使用手动录入</text>
-    </view>
-    <text class="quota-banner__model" wx:if="{{quota.enabled}}">{{mode === 'vision' ? (quota.visionModel || '识图模式') : (quota.textModel || '文字模式')}}</text>
+  <view class="ai-quota" wx:if="{{quotaLoaded}}">
+    <block wx:if="{{quota.enabled}}">
+      <image class="v4-ico v4-ico--xs" src="/assets/icons/sparkle-brand.svg" />
+      <text>本月 AI 还能用 <text class="ai-quota__num">{{quota.remaining}}</text> 次</text>
+    </block>
+    <block wx:else>
+      <text>AI 暂未开通，可以先</text>
+      <text class="ai-quota__link" bindtap="goManual">手动添加</text>
+    </block>
   </view>
 
-  <view class="mode-switch">
-    <view class="mode-tab {{mode === 'text' ? 'mode-tab--active' : ''}}" bindtap="switchMode" data-mode="text">
-      一句话录入
-    </view>
-    <view class="mode-tab {{mode === 'vision' ? 'mode-tab--active' : ''}}" bindtap="switchMode" data-mode="vision">
-      拍照识物
-    </view>
-  </view>
-
-  <view class="card intake-card" wx:if="{{mode === 'text'}}">
-    <view class="card-title">说一句或输入物品清单</view>
-    <view class="card-sub">可用微信输入法语音听写，AI 自动拆名称、数量、盒子与过期日</view>
-    <textarea
-      class="text-area"
-      placeholder="例如：把两盒布洛芬和一卷创可贴放进客厅药箱，布洛芬 2027-05-01 过期"
-      placeholder-style="color:#94a19b;"
-      maxlength="500"
-      value="{{inputText}}"
-      bindinput="onTextInput"
-    ></textarea>
-    <view class="sample-row">
-      <view class="sample-chip" wx:for="{{samplePrompts}}" wx:key="*this" bindtap="fillSample" data-text="{{item}}">
-        {{item}}
+  <!-- 输入阶段 -->
+  <block wx:if="{{!draftItems.length}}">
+    <view class="ai-modes">
+      <view class="ai-mode {{mode === 'vision' ? 'ai-mode--on' : ''}}" data-mode="vision" bindtap="switchMode">
+        <text>拍一拍</text>
+      </view>
+      <view class="ai-mode {{mode === 'text' ? 'ai-mode--on' : ''}}" data-mode="text" bindtap="switchMode">
+        <text>说一说</text>
       </view>
     </view>
-  </view>
 
-  <view class="card intake-card" wx:else>
-    <view class="card-title">拍一张收纳箱或桌面物品照片</view>
-    <view class="card-sub">建议铺开拍摄，AI 自动识别多件物品并生成待确认清单</view>
-    <view class="photo-box" bindtap="choosePhoto">
-      <image wx:if="{{photoUrl}}" class="photo-preview" src="{{photoUrl}}" mode="aspectFill" />
-      <view wx:else class="photo-placeholder">
-        <view class="app-icon app-icon--photo app-icon--lg"></view>
-        <text class="photo-placeholder__title">点击拍照或从相册选图</text>
-        <text class="photo-placeholder__sub">自动压缩上传，保护流量</text>
+    <view wx:if="{{mode === 'text'}}">
+      <view class="ai-voice">
+        <view class="ai-voice__avatar">
+          <image class="v4-ico" src="/assets/icons/mic-white.svg" />
+        </view>
+        <view class="ai-voice__bubble">
+          <textarea
+            class="ai-voice__input"
+            placeholder="点键盘上的话筒说就行，比如「两盒布洛芬放进药箱，明年五月过期」"
+            placeholder-style="color:#9AA3AF;"
+            maxlength="500"
+            auto-height
+            value="{{inputText}}"
+            bindinput="onTextInput"
+          ></textarea>
+        </view>
+      </view>
+      <view class="ai-samples">
+        <view class="ai-samples__label">可以这样说</view>
+        <view class="ai-sample" hover-class="ai-press" wx:for="{{samplePrompts}}" wx:key="*this" data-text="{{item}}" bindtap="fillSample">「{{item}}」</view>
       </view>
     </view>
-    <input
-      class="hint-input"
-      placeholder="可选补充：比如“放进客厅药箱”或“都是换季衣物”"
-      placeholder-style="color:#94a19b;"
-      value="{{inputText}}"
-      bindinput="onTextInput"
-    />
-  </view>
 
-  <view class="card target-card">
-    <view class="target-card__label">默认存入位置</view>
-    <picker wx:if="{{locationNames.length}}" mode="selector" range="{{locationNames}}" value="{{locationIndex}}" bindchange="onLocationChange">
-      <view class="target-picker">
-        <text class="target-picker__val">{{selectedLocation.path || selectedLocation.name || '请选择收纳盒'}}</text>
-        <view class="app-icon app-icon--arrow app-icon--sm app-icon--muted"></view>
-      </view>
-    </picker>
-    <view wx:else class="target-empty" bindtap="goCreateBox">
-      <text>还没有收纳盒，点此先新建一个</text>
-      <view class="app-icon app-icon--arrow app-icon--sm app-icon--muted"></view>
-    </view>
-  </view>
-
-  <button
-    class="primary-btn parse-btn"
-    bindtap="runParse"
-    loading="{{parsing}}"
-    disabled="{{parsing || !quota.enabled}}"
-  >
-    {{parsing ? 'AI 正在识别...' : (mode === 'vision' ? '开始识别照片物品' : '开始智能解析')}}
-  </button>
-
-  <view class="draft-section" wx:if="{{draftItems.length}}">
-    <view class="draft-head">
-      <view class="draft-head__title">识别结果（已选 {{selectedCount}} / {{draftItems.length}}）</view>
-      <view class="draft-head__sub" wx:if="{{suggestedBoxName}}">推荐位置：{{suggestedBoxName}}</view>
-    </view>
-
-    <view class="attach-row card" wx:if="{{mode === 'vision' && photoImageId}}">
-      <text class="attach-row__label">将这张原图设为所有入选物品的封面图</text>
-      <switch checked="{{attachPhotoToItems}}" color="#059669" bindchange="onAttachPhotoChange" />
-    </view>
-
-    <view class="draft-list">
-      <view class="card draft-item {{item.selected ? '' : 'draft-item--muted'}}" wx:for="{{draftItems}}" wx:key="uid" wx:for-index="idx">
-        <view class="draft-item__top">
-          <view class="check-box {{item.selected ? 'check-box--on' : ''}}" bindtap="toggleItem" data-index="{{idx}}">
-            <text wx:if="{{item.selected}}">✓</text>
+    <view wx:else>
+      <view class="ai-photo" hover-class="ai-press" bindtap="choosePhoto">
+        <image wx:if="{{photoUrl}}" class="ai-photo__img" src="{{photoUrl}}" mode="aspectFill" />
+        <view wx:else class="ai-photo__empty">
+          <view class="ai-photo__badge">
+            <image class="v4-ico v4-ico--lg" src="/assets/icons/camera-white.svg" />
           </view>
-          <input
-            class="draft-name"
-            value="{{item.name}}"
-            placeholder="物品名称"
-            data-index="{{idx}}"
-            bindinput="onDraftNameInput"
-          />
-          <view class="stepper">
-            <view class="stepper__btn" bindtap="stepQty" data-index="{{idx}}" data-delta="-1">−</view>
-            <text class="stepper__num">{{item.quantity}}</text>
-            <view class="stepper__btn" bindtap="stepQty" data-index="{{idx}}" data-delta="1">+</view>
+          <view class="ai-photo__title">拍下打开的箱子</view>
+          <view class="ai-photo__sub">把东西摊开一点，AI 认得更准</view>
+        </view>
+        <view class="ai-photo__retake" wx:if="{{photoUrl}}">换一张</view>
+      </view>
+      <input
+        class="ai-hint"
+        placeholder="补充一句（可选）：比如「都是药」"
+        placeholder-style="color:#9AA3AF;"
+        value="{{inputText}}"
+        bindinput="onTextInput"
+      />
+    </view>
+  </block>
+
+  <!-- 识别来源回显 -->
+  <block wx:else>
+    <view class="ai-voice" wx:if="{{mode === 'text'}}">
+      <view class="ai-voice__avatar">
+        <image class="v4-ico" src="/assets/icons/mic-white.svg" />
+      </view>
+      <view class="ai-voice__bubble ai-voice__bubble--read">“{{inputText}}”</view>
+    </view>
+    <view class="ai-photo ai-photo--result" wx:else>
+      <image class="ai-photo__img" src="{{photoUrl}}" mode="aspectFill" />
+      <view class="ai-photo__count">
+        <image class="v4-ico v4-ico--xs" src="/assets/icons/sparkle-white.svg" />
+        <text>认出 {{draftItems.length}} 件</text>
+      </view>
+    </view>
+  </block>
+
+  <!-- 目标盒子 -->
+  <picker wx:if="{{locationNames.length}}" mode="selector" range="{{locationNames}}" value="{{locationIndex}}" bindchange="onLocationChange">
+    <view class="v4-card ai-target">
+      <image class="ai-target__art" src="{{selectedLocation.art}}" mode="aspectFit" />
+      <view class="ai-target__copy">
+        <view class="ai-target__label">放进</view>
+        <view class="ai-target__name">{{selectedLocation.name || '选一个盒子'}}</view>
+        <view class="ai-target__crumb" wx:if="{{selectedLocation.crumb}}" style="color:{{selectedLocation.tint.ink}};">{{selectedLocation.crumb}}</view>
+      </view>
+      <view class="ai-target__change">换一个</view>
+    </view>
+  </picker>
+  <view wx:else class="v4-card ai-target ai-target--empty" hover-class="ai-press" bindtap="goCreateBox">
+    <image class="ai-target__art" src="/assets/box/kraft.svg" mode="aspectFit" />
+    <view class="ai-target__copy">
+      <view class="ai-target__name">还没有盒子</view>
+      <view class="ai-target__crumb">先建一个，再把东西放进去</view>
+    </view>
+    <view class="ai-target__change">去新建</view>
+  </view>
+
+  <!-- 草稿清单 -->
+  <block wx:if="{{draftItems.length}}">
+    <view class="ai-draft-head">
+      <text class="ai-draft-head__title">整理出 {{draftItems.length}} 件</text>
+      <text class="ai-draft-head__all" bindtap="toggleSelectAll">{{selectedCount === draftItems.length ? '全不选' : '全选'}}</text>
+    </view>
+    <view class="ai-drafts">
+      <view class="v4-card ai-draft {{item.selected ? '' : 'ai-draft--off'}}" wx:for="{{draftItems}}" wx:key="uid" wx:for-index="idx">
+        <view class="ai-draft__top">
+          <view class="ai-check {{item.selected ? 'ai-check--on' : ''}}" data-index="{{idx}}" bindtap="toggleItem">
+            <image wx:if="{{item.selected}}" class="v4-ico v4-ico--xs" src="/assets/icons/check-white.svg" />
+          </view>
+          <view class="ai-draft__emoji">{{item.emoji}}</view>
+          <input class="ai-draft__name" value="{{item.name}}" placeholder="叫什么" data-index="{{idx}}" bindinput="onDraftNameInput" />
+          <view class="ai-stepper">
+            <view class="ai-stepper__btn" data-index="{{idx}}" data-delta="-1" bindtap="stepQty">−</view>
+            <text class="ai-stepper__num">{{item.quantity}}</text>
+            <view class="ai-stepper__btn" data-index="{{idx}}" data-delta="1" bindtap="stepQty">+</view>
           </view>
         </view>
-
-        <view class="draft-meta-row">
-          <input
-            class="draft-meta-input"
-            value="{{item.tagsText}}"
-            placeholder="标签（逗号分隔）"
-            data-index="{{idx}}"
-            bindinput="onDraftTagsInput"
-          />
+        <view class="ai-draft__meta">
+          <input class="ai-draft__tags" value="{{item.tagsText}}" placeholder="#标签" data-index="{{idx}}" bindinput="onDraftTagsInput" />
           <picker mode="date" value="{{item.expireAt}}" data-index="{{idx}}" bindchange="onDraftExpireChange">
-            <view class="draft-date {{item.expireAt ? 'draft-date--set' : ''}}">
-              {{item.expireAt || '设置过期日'}}
-            </view>
+            <view class="ai-draft__exp {{item.expireAt ? 'ai-draft__exp--set' : ''}}">{{item.expireAt ? item.expireAt + ' 到期' : '＋ 过期日'}}</view>
           </picker>
         </view>
-
-        <input
-          class="draft-note"
-          value="{{item.note}}"
-          placeholder="备注（规格、品牌等）"
-          data-index="{{idx}}"
-          bindinput="onDraftNoteInput"
-        />
+        <input class="ai-draft__note" value="{{item.note}}" placeholder="备注：规格、颜色、品牌…" data-index="{{idx}}" bindinput="onDraftNoteInput" />
+      </view>
+      <view class="ai-add" hover-class="ai-press" bindtap="addBlankDraft">
+        <image class="v4-ico v4-ico--sm" src="/assets/icons/plus-muted.svg" />
+        <text>再补一件</text>
       </view>
     </view>
-  </view>
 
-  <view class="bottom-bar" wx:if="{{draftItems.length}}">
-    <button
-      class="primary-btn submit-btn"
-      bindtap="confirmBatchCreate"
-      loading="{{submitting}}"
-      disabled="{{submitting || selectedCount === 0}}"
-    >
-      {{submitting ? '正在入库...' : '确认入库（' + selectedCount + ' 件）'}}
-    </button>
+    <view class="v4-card ai-attach" wx:if="{{mode === 'vision' && photoImageId}}">
+      <text>把这张照片作为物品配图</text>
+      <switch checked="{{attachPhotoToItems}}" color="#2F6BFF" bindchange="onAttachPhotoChange" />
+    </view>
+  </block>
+
+  <view class="v4-bottom-bar">
+    <block wx:if="{{!draftItems.length}}">
+      <button
+        class="v4-btn v4-btn--primary ai-bar-main"
+        hover-class="ai-press"
+        loading="{{parsing}}"
+        disabled="{{parsing || !quota.enabled}}"
+        bindtap="runParse"
+      >
+        <image class="v4-ico v4-ico--sm" src="/assets/icons/sparkle-white.svg" wx:if="{{!parsing}}" />
+        <text>{{parsing ? 'AI 正在整理…' : '让 AI 整理'}}</text>
+      </button>
+    </block>
+    <block wx:else>
+      <button class="v4-btn v4-btn--ghost ai-bar-side" hover-class="ai-press" bindtap="resetDraft">{{mode === 'vision' ? '重拍' : '重说一遍'}}</button>
+      <button
+        class="v4-btn v4-btn--primary ai-bar-main"
+        hover-class="ai-press"
+        loading="{{submitting}}"
+        disabled="{{submitting || selectedCount === 0}}"
+        bindtap="confirmBatchCreate"
+      >{{submitting ? '正在放…' : '放进去（' + selectedCount + ' 件）'}}</button>
+    </block>
   </view>
 </view>

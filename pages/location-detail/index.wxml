@@ -1,175 +1,188 @@
-<view class="box-detail-page">
-  <view class="detail-nav" style="{{nav.subTopbarStyle}}">
-    <view class="detail-nav__btn" bindtap="goBack">
-      <view class="app-icon app-icon--back app-icon--dark"></view>
+<view class="v4-page v4-page--sub box {{isSharedView ? 'box--guest' : ''}}">
+  <view class="v4-subnav v4-subnav--clear" style="{{subnavStyle}}">
+    <view class="v4-subnav__back" hover-class="box-press" bindtap="goBack">
+      <image class="v4-ico v4-ico--sm" src="/assets/icons/back-ink.svg" />
     </view>
-    <view class="detail-nav__title">{{box.detailTitle || box.name || name}}</view>
-    <view class="detail-nav__btn" wx:if="{{!isSharedView}}" bindtap="showQr">
-      <view class="app-icon app-icon--qr app-icon--dark"></view>
-    </view>
-    <view class="detail-nav__spacer" wx:else></view>
   </view>
 
-  <view class="box-hero" style="{{heroOffsetStyle}}">
-    <image wx:if="{{box.heroUrl || box.coverUrl}}" src="{{box.heroUrl || box.coverUrl}}" mode="aspectFill" />
-    <view wx:else class="box-hero__fallback">
-      <view class="box-hero__badge">
-        <view class="app-icon app-icon--box app-icon--light app-icon--lg"></view>
+  <view class="box-hero paper" style="{{heroStyle}}background-color:{{tint.soft}};">
+    <view class="box-hero__visual">
+      <image wx:if="{{box.coverUrl}}" class="box-hero__cover" src="{{box.coverUrl}}" mode="aspectFill" />
+      <image wx:else class="box-hero__art" src="{{tint.art}}" mode="aspectFit" />
+    </view>
+    <view class="box-hero__name">{{box.name || name}}</view>
+    <view class="box-hero__place" wx:if="{{crumb}}" style="color:{{tint.ink}};">
+      <view class="app-icon app-icon--place app-icon--sm"></view>
+      <text>{{crumb}}</text>
+    </view>
+    <view class="box-hero__tags">
+      <text class="box-hero__tag" wx:for="{{box.tags}}" wx:key="*this" style="color:{{tint.ink}};">#{{item}}</text>
+      <text class="box-hero__tag box-hero__tag--edit" wx:if="{{!isSharedView && loaded}}" style="color:{{tint.ink}};" bindtap="editBox">编辑盒子</text>
+    </view>
+  </view>
+
+  <view class="v4-card box-panel">
+    <view class="box-guest" wx:if="{{isSharedView && !shareError}}">
+      <image class="v4-ico v4-ico--sm" src="/assets/icons/share-sage.svg" />
+      <text>{{shareOwnerName}} 分享给你的盒子 · 只能看</text>
+    </view>
+    <view class="box-stats">
+      <view class="box-stat">
+        <view class="box-stat__value">{{box.itemCount || 0}}</view>
+        <view class="box-stat__label">件东西</view>
       </view>
-      <text>{{box.detailTitle || box.name || name}}</text>
+      <view class="box-stat">
+        <view class="box-stat__value {{dueCount ? 'box-stat__value--warn' : ''}}">{{dueCount}}</view>
+        <view class="box-stat__label">件快过期</view>
+      </view>
+      <view class="box-stat">
+        <view class="box-stat__value box-stat__value--sm">{{box.updatedLabel || '—'}}</view>
+        <view class="box-stat__label">更新</view>
+      </view>
     </view>
-    <view class="box-hero__shade"></view>
+    <view class="box-actions" wx:if="{{!isSharedView}}">
+      <view class="box-action" hover-class="box-press" bindtap="goPutIn">
+        <view class="box-action__icon box-action__icon--primary">
+          <image class="v4-ico" src="/assets/icons/sparkle-white.svg" />
+        </view>
+        <text>放进去</text>
+      </view>
+      <view class="box-action" hover-class="box-press" bindtap="goWithdraw">
+        <view class="box-action__icon">
+          <image class="v4-ico" src="/assets/icons/out-muted.svg" />
+        </view>
+        <text>拿走</text>
+      </view>
+      <view class="box-action" hover-class="box-press" bindtap="showLabel">
+        <view class="box-action__icon">
+          <image class="v4-ico" src="/assets/icons/printer-muted.svg" />
+        </view>
+        <text>打标签</text>
+      </view>
+      <view class="box-action" hover-class="box-press" bindtap="openShareSheet">
+        <view class="box-action__icon">
+          <image class="v4-ico" src="/assets/icons/share-muted.svg" />
+        </view>
+        <text>分享</text>
+      </view>
+    </view>
   </view>
 
-  <view class="share-banner" wx:if="{{isSharedView}}">
-    <text>来自 {{shareOwnerName}} 分享的收纳盒 · 仅查看</text>
-  </view>
-
-  <view class="box-info-card">
-    <view class="box-info-head">
-      <view class="box-info-copy">
-        <view class="box-info-title">{{box.detailTitle || box.name || name}}</view>
-        <view class="box-info-location">
-          <view class="app-icon app-icon--place app-icon--sm app-icon--muted"></view>
-          <text>{{box.detailLocation || box.path || path}}</text>
+  <view class="box-children" wx:if="{{!isSharedView && children.length}}">
+    <view class="box-section-title">里面的小格子</view>
+    <scroll-view class="box-children__scroll" scroll-x enable-flex show-scrollbar="{{false}}">
+      <view class="box-children__row">
+        <view class="box-child" hover-class="box-press" wx:for="{{children}}" wx:key="id" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="goChild">
+          <image class="box-child__art" src="{{item.art}}" mode="aspectFit" />
+          <text class="box-child__name">{{item.name}}</text>
         </view>
       </view>
-      <view class="box-head-actions" wx:if="{{!isSharedView}}">
-        <button class="box-share" bindtap="openShareSheet">分享</button>
-        <button class="box-edit" bindtap="editBox">编辑</button>
+    </scroll-view>
+  </view>
+
+  <view class="box-list-head">
+    <text class="box-section-title">盒子里有</text>
+    <view class="box-filters" wx:if="{{items.length}}">
+      <view class="box-filter {{filter === 'all' ? 'box-filter--on' : ''}}" data-key="all" bindtap="onFilterTap">全部 {{items.length}}</view>
+      <view class="box-filter {{filter === 'due' ? 'box-filter--on' : ''}}" wx:if="{{dueCount}}" data-key="due" bindtap="onFilterTap">快过期 {{dueCount}}</view>
+    </view>
+  </view>
+
+  <view class="box-items" wx:if="{{visibleItems.length}}">
+    <view
+      class="v4-card box-item"
+      hover-class="{{isSharedView ? '' : 'box-press'}}"
+      wx:for="{{visibleItems}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      data-image="{{item.imageUrl}}"
+      bindtap="onItemRowTap"
+    >
+      <view class="v4-emoji" style="background:{{tint.soft}};">
+        <image wx:if="{{item.imageUrl}}" src="{{item.imageUrl}}" mode="aspectFill" />
+        <text wx:else>{{item.emoji}}</text>
+      </view>
+      <view class="box-item__copy">
+        <view class="box-item__name">{{item.name}}</view>
+        <view class="box-item__note">{{item.note || (item.tags.length ? '#' + item.tags[0] : '')}}</view>
+      </view>
+      <view class="box-item__side">
+        <text class="box-item__qty">×{{item.quantity}}</text>
+        <view class="exp-chip exp-chip--{{item.expiry.level}}" wx:if="{{item.expiry}}">{{item.expiry.label}}</view>
       </view>
     </view>
+  </view>
 
-    <view class="detail-tags" wx:if="{{box.tags.length}}">
-      <text class="detail-tag" wx:for="{{box.tags}}" wx:key="*this">{{item}}</text>
+  <view class="v4-empty box-empty" wx:elif="{{loaded}}">
+    <view class="v4-empty__title">{{shareError || '盒子还是空的'}}</view>
+    <view wx:if="{{!isSharedView}}">拍一张盒子里的照片，AI 帮你列清单</view>
+    <view class="box-empty__actions" wx:if="{{!isSharedView}}">
+      <button class="v4-btn v4-btn--primary box-empty__btn" hover-class="box-press" bindtap="goPutIn">拍一拍放进去</button>
+      <button class="v4-btn v4-btn--ghost box-empty__btn" hover-class="box-press" bindtap="goManualAdd">手动添加</button>
     </view>
+  </view>
 
-    <view class="box-metrics">
-      <view class="box-metric">
-        <view class="metric-icon">
-          <view class="app-icon app-icon--item app-icon--sm"></view>
-        </view>
+  <view class="box-add-manual" wx:if="{{!isSharedView && items.length}}" bindtap="goManualAdd">
+    <image class="v4-ico v4-ico--sm" src="/assets/icons/plus-muted.svg" />
+    <text>手动加一件</text>
+  </view>
+
+  <view class="box-logs" wx:if="{{!isSharedView && logs.length}}">
+    <view class="box-section-title">最近记录</view>
+    <view class="v4-card box-logs__card">
+      <view class="box-log" wx:for="{{logs}}" wx:key="id">
+        <view class="box-log__dot {{index === 0 ? 'box-log__dot--on' : ''}}"></view>
+        <text class="box-log__copy">{{item.copy}}</text>
+        <text class="box-log__time">{{item.time}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="v4-bottom-bar" wx:if="{{isSharedView}}">
+    <button class="v4-btn v4-btn--primary box-guest-cta" hover-class="box-press" bindtap="goOwnHome">我也想给家里的箱子建清单</button>
+  </view>
+
+  <view class="v4-sheet-mask" wx:if="{{labelVisible}}" bindtap="hideLabel">
+    <view class="v4-sheet v4-sheet--still" catchtap="noop">
+      <view class="v4-sheet__handle"></view>
+      <view class="v4-sheet__head">
         <view>
-          <view class="metric-small">盒内物品</view>
-          <view class="metric-big">{{box.detailItemCount || box.itemCount || items.length}} 件</view>
+          <view class="v4-sheet__title">打印盒子标签</view>
+          <view class="v4-sheet__sub">贴在箱子上，微信一扫就知道里面有什么</view>
+        </view>
+        <view class="v4-sheet__close" hover-class="box-press" bindtap="hideLabel">
+          <image class="v4-ico v4-ico--sm" src="/assets/icons/close-muted.svg" />
         </view>
       </view>
-      <view class="box-metric-divider"></view>
-      <view class="box-metric">
-        <view class="metric-icon metric-icon--blue">
-          <view class="app-icon app-icon--refresh app-icon--sm app-icon--blue"></view>
-        </view>
+      <view class="label-stage">
+        <canvas class="label-canvas" canvas-id="boxLabelCanvas"></canvas>
+      </view>
+      <view class="label-tip">建议用 70×50mm 不干胶标签纸，保存后可在相册直接打印</view>
+      <view class="label-actions">
+        <button class="v4-btn v4-btn--ghost label-btn" hover-class="box-press" bindtap="copyQr">复制链接</button>
+        <button class="v4-btn v4-btn--primary label-btn" hover-class="box-press" loading="{{savingQr}}" disabled="{{savingQr}}" bindtap="saveLabel">
+          <image class="v4-ico v4-ico--sm" src="/assets/icons/download-white.svg" wx:if="{{!savingQr}}" />
+          <text>保存到相册</text>
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <view class="v4-sheet-mask" wx:if="{{shareVisible}}" bindtap="hideShareSheet">
+    <view class="v4-sheet" catchtap="noop">
+      <view class="v4-sheet__handle"></view>
+      <view class="v4-sheet__head">
         <view>
-          <view class="metric-small">最近更新</view>
-          <view class="metric-big">{{box.detailUpdatedLabel || box.updatedLabel || '刚刚'}}</view>
+          <view class="v4-sheet__title">分享给家人</view>
+          <view class="v4-sheet__sub">对方只能看到「{{box.name}}」里的东西，不能修改，也看不到你别的盒子</view>
+        </view>
+        <view class="v4-sheet__close" hover-class="box-press" bindtap="hideShareSheet">
+          <image class="v4-ico v4-ico--sm" src="/assets/icons/close-muted.svg" />
         </view>
       </view>
-    </view>
-  </view>
-
-  <view class="section child-section" wx:if="{{!isSharedView && children.length}}">
-    <view class="section-head">
-      <view class="section-title">子位置</view>
-      <view class="section-meta">{{children.length}} 个</view>
-    </view>
-    <view class="child-grid">
-      <view class="child-card" wx:for="{{children}}" wx:key="id" bindtap="goChild" data-id="{{item.id}}" data-name="{{item.name}}" data-path="{{item.path}}">
-        <view class="child-card__head">
-          <view class="child-card__icon">
-            <view class="app-icon app-icon--box app-icon--sm"></view>
-          </view>
-          <view class="app-icon app-icon--arrow app-icon--sm app-icon--muted"></view>
-        </view>
-        <view class="child-card__name">{{item.name}}</view>
-        <view class="child-card__meta">{{item.itemCount || 0}} 件物品</view>
-      </view>
-    </view>
-  </view>
-
-  <view class="detail-section">
-    <view class="contents-head">
-      <view class="contents-title">盒内物品 <text class="contents-count">({{items.length}})</text></view>
-      <view class="contents-actions" wx:if="{{!isSharedView}}">
-        <view class="contents-withdraw" bindtap="goWithdraw">
-          <view class="app-icon app-icon--minus app-icon--sm app-icon--blue"></view>
-          <text>取出</text>
-        </view>
-        <view class="contents-add" bindtap="goNewItem">
-          <view class="app-icon app-icon--add app-icon--sm app-icon--light"></view>
-          <text>添加</text>
-        </view>
-      </view>
-    </view>
-
-    <view class="detail-item-list" wx:if="{{items.length}}">
-      <view class="detail-item" wx:for="{{items}}" wx:key="id" bindtap="onItemRowTap" data-id="{{item.id}}" data-image="{{item.imageUrl}}">
-        <view class="detail-item__thumb">
-          <image wx:if="{{item.imageUrl}}" src="{{item.imageUrl}}" mode="aspectFill" />
-          <text wx:else>{{item.initial}}</text>
-        </view>
-        <view class="detail-item__copy">
-          <view class="detail-item__title">{{item.name}}</view>
-          <view class="detail-item__meta">{{item.note || '暂无备注'}}</view>
-        </view>
-        <view class="detail-item__side">
-          <view class="detail-item__qty">×{{item.quantity}}</view>
-          <view class="app-icon app-icon--arrow app-icon--sm app-icon--muted" wx:if="{{!isSharedView}}"></view>
-        </view>
-      </view>
-    </view>
-
-    <view class="empty" wx:else>
-      <view class="empty-title">{{shareError || '这个盒子还是空的'}}</view>
-      <view wx:if="{{!isSharedView}}">点击下方按钮添加第一件物品到当前收纳盒。</view>
-      <view wx:elif="{{!shareError}}">分享者暂未往这个盒子里放入物品。</view>
-      <button class="primary-btn empty-btn" wx:if="{{!isSharedView}}" bindtap="goNewItem">添加物品</button>
-    </view>
-  </view>
-
-  <view class="share-cta" wx:if="{{isSharedView}}">
-    <button class="primary-btn" bindtap="goOwnHome">我也要管理自己的收纳盒</button>
-  </view>
-
-  <view class="history-section" wx:if="{{!isSharedView}}">
-    <view class="contents-title history-title">操作记录</view>
-    <view class="timeline-card" wx:if="{{logs.length}}">
-      <view class="timeline">
-        <view
-          class="timeline-row {{index === 0 ? 'timeline-row--active' : ''}}"
-          wx:for="{{logs}}"
-          wx:key="id"
-        >
-          <view class="timeline-dot"></view>
-          <view class="timeline-body">
-            <view class="timeline-copy">{{item.copy}}</view>
-            <view class="timeline-date">{{item.date}}</view>
-          </view>
-        </view>
-      </view>
-    </view>
-    <view class="empty" wx:else>暂无操作记录</view>
-  </view>
-
-  <view class="qr-mask" wx:if="{{qrVisible}}" bindtap="hideQr">
-    <view class="qr-card" catchtap="noop">
-      <view class="qr-title">盒子二维码标签</view>
-      <view class="qr-sub">可保存到相册直接打印贴箱，扫码打开“{{box.detailTitle || box.name || name}}”</view>
-      <canvas class="qr-canvas qr-canvas--label" canvas-id="locationQrCanvas"></canvas>
-      <view class="qr-code-text">{{qrCode}}</view>
-      <view class="qr-actions">
-        <button class="qr-btn" bindtap="copyQr">复制链接</button>
-        <button class="qr-btn qr-btn--primary" bindtap="saveQrLabel" loading="{{savingQr}}" disabled="{{savingQr}}">保存标签图</button>
-      </view>
-    </view>
-  </view>
-
-  <view class="qr-mask" wx:if="{{shareVisible}}" bindtap="hideShareSheet">
-    <view class="qr-card" catchtap="noop">
-      <view class="qr-title">分享给微信好友</view>
-      <view class="qr-sub">对方点开后仅可查看“{{box.detailTitle || box.name || name}}”内的物品，无法修改或查看你其他盒子。</view>
-      <view class="qr-actions share-sheet-actions">
-        <button class="qr-btn qr-btn--primary" open-type="share">转发给微信好友 / 家庭群</button>
-        <button class="qr-btn share-revoke-btn" bindtap="revokeShare">停止分享（使已发出链接失效）</button>
+      <view class="share-actions">
+        <button class="v4-btn v4-btn--primary" hover-class="box-press" open-type="share">发给微信好友 / 家庭群</button>
+        <button class="v4-btn v4-btn--danger" hover-class="box-press" bindtap="revokeShare">停止分享（已发出的链接会失效）</button>
       </view>
     </view>
   </view>

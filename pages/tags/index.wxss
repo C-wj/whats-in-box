@@ -6,8 +6,8 @@
   margin-top: 20rpx;
   padding: 18rpx 22rpx;
   border-radius: 18rpx;
-  background: #ecfdf5;
-  color: #047857;
+  background: #E9F0FF;
+  color: #1F54E0;
   font-size: 23rpx;
   line-height: 34rpx;
 }
@@ -18,7 +18,7 @@
 }
 
 .edit-title {
-  color: #111815;
+  color: #0B1220;
   font-size: 28rpx;
   font-weight: 600;
 }
@@ -27,10 +27,10 @@
   height: 84rpx;
   margin-top: 18rpx;
   padding: 0 22rpx;
-  border: 1rpx solid rgba(17, 24, 21, 0.08);
+  border: 1rpx solid rgba(11, 18, 32, 0.08);
   border-radius: 18rpx;
-  background: #f5f7f6;
-  color: #111815;
+  background: #F5F6F8;
+  color: #0B1220;
   font-size: 28rpx;
 }
 
@@ -47,14 +47,14 @@
   justify-content: center;
   height: 76rpx;
   border-radius: 18rpx;
-  background: #f3f5f4;
-  color: #37453f;
+  background: #EEF0F3;
+  color: #374151;
   font-size: 25rpx;
   font-weight: 600;
 }
 
 .edit-btn--primary {
-  background: #059669;
+  background: #2F6BFF;
   color: #ffffff;
 }
 
@@ -80,7 +80,7 @@
   width: 64rpx;
   height: 64rpx;
   border-radius: 18rpx;
-  background: #eff6ff;
+  background: #E3F3FB;
 }
 
 .tag-main {
@@ -90,7 +90,7 @@
 
 .tag-name {
   overflow: hidden;
-  color: #111815;
+  color: #0B1220;
   font-size: 29rpx;
   font-weight: 600;
   text-overflow: ellipsis;
@@ -99,7 +99,7 @@
 
 .tag-meta {
   margin-top: 6rpx;
-  color: #6b7872;
+  color: #6B7280;
   font-size: 22rpx;
 }
 
@@ -116,13 +116,13 @@
   height: 54rpx;
   padding: 0 20rpx;
   border-radius: 14rpx;
-  background: #ecfdf5;
-  color: #047857;
+  background: #E9F0FF;
+  color: #1F54E0;
   font-size: 22rpx;
   font-weight: 600;
 }
 
 .tag-action--danger {
-  background: #fef2f2;
-  color: #dc2626;
+  background: #FDE8E8;
+  color: #E5484D;
 }

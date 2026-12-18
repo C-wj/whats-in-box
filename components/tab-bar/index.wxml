@@ -1,0 +1,88 @@
+<view class="tabbar">
+  <view class="tabbar__item {{active === 'home' ? 'tabbar__item--on' : ''}}" hover-class="tabbar__item--press" data-key="home" bindtap="onTab">
+    <image class="tabbar__icon" src="{{active === 'home' ? '/assets/tab/v4/search-active.svg' : '/assets/tab/v4/search.svg'}}" mode="aspectFit" />
+    <text class="tabbar__label">找东西</text>
+  </view>
+  <view class="tabbar__item {{active === 'space' ? 'tabbar__item--on' : ''}}" hover-class="tabbar__item--press" data-key="space" bindtap="onTab">
+    <image class="tabbar__icon" src="{{active === 'space' ? '/assets/tab/v4/grid-active.svg' : '/assets/tab/v4/grid.svg'}}" mode="aspectFit" />
+    <text class="tabbar__label">空间</text>
+  </view>
+  <view class="tabbar__center" bindtap="openCapture">
+    <view class="tabbar__fab" hover-class="tabbar__fab--press">
+      <image class="tabbar__fab-icon" src="/assets/icons/plus-white.svg" mode="aspectFit" />
+    </view>
+    <text class="tabbar__center-label">记一下</text>
+  </view>
+  <view class="tabbar__item {{active === 'reminders' ? 'tabbar__item--on' : ''}}" hover-class="tabbar__item--press" data-key="reminders" bindtap="onTab">
+    <view class="tabbar__icon-wrap">
+      <image class="tabbar__icon" src="{{active === 'reminders' ? '/assets/tab/v4/bell-active.svg' : '/assets/tab/v4/bell.svg'}}" mode="aspectFit" />
+      <view class="tabbar__badge" wx:if="{{badge > 0}}">{{badge > 99 ? '99+' : badge}}</view>
+    </view>
+    <text class="tabbar__label">提醒</text>
+  </view>
+  <view class="tabbar__item {{active === 'me' ? 'tabbar__item--on' : ''}}" hover-class="tabbar__item--press" data-key="me" bindtap="onTab">
+    <image class="tabbar__icon" src="{{active === 'me' ? '/assets/tab/v4/user-active.svg' : '/assets/tab/v4/user.svg'}}" mode="aspectFit" />
+    <text class="tabbar__label">我的</text>
+  </view>
+</view>
+
+<view class="v4-sheet-mask" wx:if="{{captureVisible}}" bindtap="closeCapture">
+  <view class="v4-sheet" catchtap="noop">
+    <view class="v4-sheet__handle"></view>
+    <view class="v4-sheet__head">
+      <view>
+        <view class="v4-sheet__title">记一下</view>
+        <view class="v4-sheet__sub" wx:if="{{aiEnabled && aiRemaining !== null}}">本月 AI 还能帮你记 <text class="capture-count">{{aiRemaining}}</text> 次</view>
+        <view class="v4-sheet__sub" wx:elif="{{!aiEnabled}}">AI 暂未开通，可以先扫码或手动记</view>
+        <view class="v4-sheet__sub" wx:else>拍一拍、说一说，AI 帮你整理</view>
+      </view>
+      <view class="v4-sheet__close" hover-class="tabbar__item--press" bindtap="closeCapture">
+        <image class="v4-ico v4-ico--sm" src="/assets/icons/close-muted.svg" />
+      </view>
+    </view>
+
+    <view class="capture-list">
+      <view class="capture-opt capture-opt--photo" hover-class="capture-opt--press" data-kind="photo" bindtap="goCapture">
+        <view class="capture-opt__icon capture-opt__icon--photo">
+          <image class="v4-ico v4-ico--lg" src="/assets/icons/camera-white.svg" />
+        </view>
+        <view class="capture-opt__copy">
+          <view class="capture-opt__title">拍一拍</view>
+          <view class="capture-opt__desc">拍下打开的箱子，AI 帮你列清单</view>
+        </view>
+        <image class="v4-ico v4-ico--sm" src="/assets/icons/chev-muted.svg" />
+      </view>
+      <view class="capture-opt capture-opt--voice" hover-class="capture-opt--press" data-kind="voice" bindtap="goCapture">
+        <view class="capture-opt__icon capture-opt__icon--voice">
+          <image class="v4-ico v4-ico--lg" src="/assets/icons/mic-white.svg" />
+        </view>
+        <view class="capture-opt__copy">
+          <view class="capture-opt__title">说一说</view>
+          <view class="capture-opt__desc">用输入法语音说「两盒布洛芬放进药箱」</view>
+        </view>
+        <image class="v4-ico v4-ico--sm" src="/assets/icons/chev-muted.svg" />
+      </view>
+      <view class="capture-opt capture-opt--scan" hover-class="capture-opt--press" data-kind="scan" bindtap="goCapture">
+        <view class="capture-opt__icon capture-opt__icon--scan">
+          <image class="v4-ico v4-ico--lg" src="/assets/icons/scan-white.svg" />
+        </view>
+        <view class="capture-opt__copy">
+          <view class="capture-opt__title">扫一扫</view>
+          <view class="capture-opt__desc">扫商品条码自动填名字，扫盒子码直达</view>
+        </view>
+        <image class="v4-ico v4-ico--sm" src="/assets/icons/chev-muted.svg" />
+      </view>
+    </view>
+
+    <view class="capture-minor">
+      <view class="capture-minor__btn" hover-class="capture-opt--press" data-kind="manual" bindtap="goCapture">
+        <image class="v4-ico v4-ico--sm" src="/assets/icons/edit-muted.svg" />
+        <text>手动添加一件</text>
+      </view>
+      <view class="capture-minor__btn" hover-class="capture-opt--press" data-kind="box" bindtap="goCapture">
+        <image class="v4-ico v4-ico--sm" src="/assets/icons/plus-muted.svg" />
+        <text>新建一个盒子</text>
+      </view>
+    </view>
+  </view>
+</view>

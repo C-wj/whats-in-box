@@ -1,0 +1,89 @@
+<view class="v4-page space">
+  <view class="v4-topbar" style="{{nav.topbarStyle}}">
+    <text class="v4-topbar__title">我的空间</text>
+  </view>
+
+  <view class="space-actions">
+    <view class="space-action" hover-class="space-press" bindtap="goManage">
+      <image class="v4-ico v4-ico--sm" src="/assets/icons/edit-muted.svg" />
+      <text>管理房间与位置</text>
+    </view>
+    <view class="space-action space-action--primary" hover-class="space-press" bindtap="goNewBox">
+      <image class="v4-ico v4-ico--sm" src="/assets/icons/plus-white.svg" />
+      <text>新盒子</text>
+    </view>
+  </view>
+
+  <scroll-view class="space-rooms-scroll" scroll-x enable-flex show-scrollbar="{{false}}" wx:if="{{rooms.length > 1}}">
+    <view class="space-rooms">
+      <view
+        class="v4-chip {{activeRoomId === item.id ? 'v4-chip--active' : ''}}"
+        wx:for="{{rooms}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="onRoomTap"
+      >{{item.name}}</view>
+    </view>
+  </scroll-view>
+
+  <view class="v4-card space-overview">
+    <view class="space-overview__top">
+      <view>
+        <view class="space-overview__label">一共收着</view>
+        <view class="space-overview__total">{{totalItems}}<text class="space-overview__unit">件东西</text></view>
+      </view>
+      <view class="space-overview__side">
+        <view>{{boxCount}} 个盒子</view>
+        <view>{{roomCount}} 个房间</view>
+      </view>
+    </view>
+    <view class="space-bar" wx:if="{{distribution.length}}">
+      <view class="space-bar__seg" wx:for="{{distribution}}" wx:key="name" style="flex:{{item.value}};background:{{item.color}};"></view>
+    </view>
+    <view class="space-legend" wx:if="{{distribution.length}}">
+      <view class="space-legend__item" wx:for="{{distribution}}" wx:key="name">
+        <view class="space-legend__dot" style="background:{{item.color}};"></view>
+        <text>{{item.name}} {{item.value}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="space-grid">
+    <view
+      class="space-box"
+      hover-class="space-press"
+      wx:for="{{boxes}}"
+      wx:key="id"
+      style="background:{{item.tint.soft}};"
+      data-id="{{item.id}}"
+      data-name="{{item.name}}"
+      data-path="{{item.crumb}}"
+      bindtap="goBox"
+    >
+      <view class="space-box__due" wx:if="{{item.dueCount}}">
+        <view class="space-box__due-dot"></view>
+        <text>{{item.dueCount}} 件临期</text>
+      </view>
+      <view class="space-box__visual">
+        <image wx:if="{{item.coverUrl}}" class="space-box__cover" src="{{item.coverUrl}}" mode="aspectFill" />
+        <image wx:else class="space-box__art" src="{{item.art}}" mode="aspectFit" />
+      </view>
+      <view class="space-box__name">{{item.name}}</view>
+      <view class="space-box__place" style="color:{{item.tint.ink}};">{{item.placeText}}</view>
+      <view class="space-box__foot">
+        <text class="space-box__count">{{item.itemCount}} 件</text>
+        <view class="space-box__go">
+          <image class="v4-ico v4-ico--xs" src="/assets/icons/chev-muted.svg" />
+        </view>
+      </view>
+    </view>
+    <view class="space-new" hover-class="space-press" bindtap="goNewBox">
+      <view class="space-new__icon">
+        <image class="v4-ico" src="/assets/icons/plus-muted.svg" />
+      </view>
+      <text>新建盒子</text>
+    </view>
+  </view>
+
+  <tab-bar active="space" />
+</view>

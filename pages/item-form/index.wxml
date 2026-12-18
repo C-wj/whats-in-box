@@ -25,7 +25,7 @@
           <text>盒子名称</text>
           <text class="required">必填</text>
         </view>
-        <input class="box-input" value="{{boxForm.name}}" placeholder="例如：夏季露营装备" placeholder-style="color:#8b9791;" bindinput="onBoxNameInput" />
+        <input class="box-input" value="{{boxForm.name}}" placeholder="例如：夏季露营装备" placeholder-style="color:#9AA3AF;" bindinput="onBoxNameInput" />
       </view>
 
       <view class="box-field">
@@ -48,7 +48,7 @@
           <text>标签</text>
           <text class="optional">选填</text>
         </view>
-        <input class="box-input" value="{{boxForm.tagsText}}" placeholder="用逗号分隔，例如：季节，衣物" placeholder-style="color:#8b9791;" bindinput="onBoxTagsInput" />
+        <input class="box-input" value="{{boxForm.tagsText}}" placeholder="用逗号分隔，例如：季节，衣物" placeholder-style="color:#9AA3AF;" bindinput="onBoxTagsInput" />
       </view>
     </view>
 
@@ -103,7 +103,7 @@
           <text>物品名称</text>
           <text class="required">必填</text>
         </view>
-        <input class="input" value="{{form.name}}" placeholder="例如：充电数据线" placeholder-style="color:#8b9791;" bindinput="onNameInput" />
+        <input class="input" value="{{form.name}}" placeholder="例如：充电数据线" placeholder-style="color:#9AA3AF;" bindinput="onNameInput" />
       </view>
 
       <view class="field-grid">
@@ -150,7 +150,7 @@
           <text>标签</text>
           <text class="optional">逗号分隔</text>
         </view>
-        <input class="input" value="{{form.tagsText}}" placeholder="例如：数码，线材" placeholder-style="color:#8b9791;" bindinput="onTagsInput" />
+        <input class="input" value="{{form.tagsText}}" placeholder="例如：数码，线材" placeholder-style="color:#9AA3AF;" bindinput="onTagsInput" />
       </view>
 
       <view class="field">
@@ -158,7 +158,7 @@
           <text>备注</text>
           <text class="optional">选填</text>
         </view>
-        <textarea class="textarea" value="{{form.note}}" placeholder="补充型号、颜色、使用说明等" placeholder-style="color:#8b9791;" bindinput="onNoteInput" />
+        <textarea class="textarea" value="{{form.note}}" placeholder="补充型号、颜色、使用说明等" placeholder-style="color:#9AA3AF;" bindinput="onNoteInput" />
       </view>
 
       <view class="field">

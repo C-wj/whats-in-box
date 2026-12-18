@@ -1,11 +1,17 @@
 const api = require('../../utils/api');
-const { buildAssetUrl, flattenLocations, unwrapList } = require('../../utils/format');
+const { buildAssetUrl } = require('../../utils/format');
+const { normalizeLocationPayload } = require('../../utils/boxes');
+const { itemEmoji } = require('../../utils/theme');
 
 const samplePrompts = [
-  '客厅药箱放了两盒布洛芬和一盒创可贴，布洛芬 2027-05-01 过期',
-  '书房数码盒放了 2 根 Type-C 快充线、1 个读卡器和 1 个充电宝',
-  '卧室换季箱收进 2 件羽绒服和 3 条围巾',
+  '两盒布洛芬和一盒创可贴放进药箱，布洛芬明年五月过期',
+  '数码盒里有 2 根 Type-C 线、1 个读卡器、1 个充电宝',
+  '换季箱收进 2 件羽绒服和 3 条围巾',
 ];
+
+function locationLabel(loc) {
+  return [loc.crumb, loc.name].filter(Boolean).join(' › ');
+}
 
 function parseTags(value) {
   return String(value || '')
@@ -17,6 +23,8 @@ function parseTags(value) {
 Page({
   data: {
     nav: {},
+    subnavStyle: '',
+    contentStyle: '',
     mode: 'text',
     inputText: '',
     photoUrl: '',
@@ -47,8 +55,11 @@ Page({
 
   async onLoad(options) {
     const mode = options && options.mode === 'vision' ? 'vision' : 'text';
+    const nav = getApp().globalData.nav || {};
     this.setData({
-      nav: getApp().globalData.nav || {},
+      nav,
+      subnavStyle: nav.subTopbarStyle || '',
+      contentStyle: `padding-top:${(nav.height || 88) + 12}px;`,
       mode,
       inputText: options && options.hint ? decodeURIComponent(options.hint) : '',
     });
@@ -79,7 +90,7 @@ Page({
   async loadLocations(defaultLocationId) {
     try {
       const payload = await api.listLocations();
-      const allLocations = flattenLocations(unwrapList(payload, ['locations', 'data']));
+      const allLocations = normalizeLocationPayload(payload).all.filter((loc) => loc.type !== 'home');
       const boxesFirst = allLocations
         .filter((loc) => loc.type === 'box')
         .concat(allLocations.filter((loc) => loc.type !== 'box'));
@@ -89,7 +100,7 @@ Page({
         : 0;
       this.setData({
         locations: boxesFirst,
-        locationNames: boxesFirst.map((loc) => loc.path || loc.name),
+        locationNames: boxesFirst.map(locationLabel),
         locationIndex: idx,
         selectedLocation: boxesFirst[idx] || {},
       });
@@ -100,7 +111,7 @@ Page({
 
   switchMode(event) {
     const mode = event.currentTarget.dataset.mode;
-    if (mode !== 'text' && mode !== 'vision') {
+    if ((mode !== 'text' && mode !== 'vision') || this.data.draftItems.length) {
       return;
     }
     this.setData({ mode });
@@ -182,6 +193,7 @@ Page({
       const items = ((result && result.items) || []).map((item, idx) => ({
         uid: `draft-${Date.now()}-${idx}`,
         selected: true,
+        emoji: itemEmoji(item),
         name: item.name || '',
         quantity: Number(item.quantity) > 0 ? Number(item.quantity) : 1,
         tagsText: Array.isArray(item.tags) ? item.tags.join('，') : '',
@@ -238,14 +250,41 @@ Page({
     this.setData({ draftItems: list, selectedCount: this.recountSelected(list) });
   },
 
+  toggleSelectAll() {
+    const allSelected = this.data.selectedCount === this.data.draftItems.length;
+    const list = this.data.draftItems.map((item) => Object.assign({}, item, { selected: !allSelected }));
+    this.setData({ draftItems: list, selectedCount: this.recountSelected(list) });
+  },
+
   onDraftNameInput(event) {
     const idx = Number(event.currentTarget.dataset.index);
     const list = this.data.draftItems.slice();
     if (!list[idx]) {
       return;
     }
-    list[idx] = Object.assign({}, list[idx], { name: event.detail.value });
+    list[idx] = Object.assign({}, list[idx], { name: event.detail.value, emoji: itemEmoji({ name: event.detail.value }) });
     this.setData({ draftItems: list, selectedCount: this.recountSelected(list) });
+  },
+
+  addBlankDraft() {
+    const list = this.data.draftItems.concat([{
+      uid: `draft-${Date.now()}-manual`,
+      selected: true,
+      emoji: '📦',
+      name: '',
+      quantity: 1,
+      tagsText: '',
+      note: '',
+      expireAt: '',
+    }]);
+    this.setData({ draftItems: list, selectedCount: this.recountSelected(list) });
+  },
+
+  resetDraft() {
+    this.setData({ draftItems: [], selectedCount: 0, suggestedBoxName: '' });
+    if (this.data.mode === 'vision') {
+      this.choosePhoto();
+    }
   },
 
   stepQty(event) {
@@ -327,10 +366,10 @@ Page({
       const result = await api.batchCreateItems(locationId, chosen);
       wx.hideLoading();
       const count = (result && result.createdCount) || chosen.length;
-      wx.showToast({ title: `已成功入库 ${count} 件`, icon: 'success' });
+      wx.showToast({ title: `放好了 ${count} 件`, icon: 'success' });
       setTimeout(() => {
         wx.redirectTo({
-          url: `/pages/location-detail/index?id=${locationId}&name=${encodeURIComponent(this.data.selectedLocation.name || '')}&path=${encodeURIComponent(this.data.selectedLocation.path || '')}`,
+          url: `/pages/location-detail/index?id=${locationId}&name=${encodeURIComponent(this.data.selectedLocation.name || '')}&path=${encodeURIComponent(this.data.selectedLocation.crumb || '')}`,
         });
       }, 450);
     } catch (error) {

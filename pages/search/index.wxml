@@ -1,59 +1,106 @@
-<view class="page search-page">
-  <view class="sub-topbar" style="{{nav.subTopbarStyle}}">
-    <view class="nav-circle-btn" bindtap="goBack">
-      <view class="app-icon app-icon--back app-icon--dark"></view>
+<view class="v4-page v4-page--sub search" style="{{contentStyle}}">
+  <view class="v4-subnav" style="{{subnavStyle}}">
+    <view class="v4-subnav__back" hover-class="search-press" bindtap="goBack">
+      <image class="v4-ico v4-ico--sm" src="/assets/icons/back-ink.svg" />
     </view>
-    <view class="sub-topbar__title">搜索</view>
-    <view></view>
+    <view class="v4-subnav__title">找东西</view>
   </view>
 
-  <view class="search-shell search-box">
-    <view class="app-icon app-icon--search app-icon--muted"></view>
+  <view class="v4-search">
+    <image class="v4-ico" src="/assets/icons/search-brand.svg" />
     <input
-      class="search-input"
-      placeholder="输入物品名称、标签或位置..."
-      placeholder-style="color:#8b9791;"
+      class="v4-search__input"
+      placeholder="东西叫什么？比如 充电线"
+      placeholder-style="color:#9AA3AF;font-weight:400;"
       value="{{q}}"
+      focus="{{focus}}"
       confirm-type="search"
-      focus
       bindinput="onInput"
       bindconfirm="onConfirm"
     />
-    <view class="search-btn" bindtap="onConfirm">搜索</view>
+    <view class="v4-search__tool" wx:if="{{q}}" bindtap="clearInput">
+      <image class="v4-ico v4-ico--sm" src="/assets/icons/close-muted.svg" />
+    </view>
+    <view class="search-go" hover-class="search-press" bindtap="onConfirm">搜索</view>
   </view>
 
-  <view class="section">
-    <view class="section-head">
-      <view class="section-title">搜索结果</view>
-      <view class="section-meta">{{results.length}} 条</view>
+  <block wx:if="{{!searched}}">
+    <view class="search-history" wx:if="{{recentSearches.length}}">
+      <view class="search-history__head">
+        <text>最近找过</text>
+        <text class="search-history__clear" bindtap="clearHistory">清空</text>
+      </view>
+      <view class="search-history__list">
+        <view class="search-chip" hover-class="search-press" wx:for="{{recentSearches}}" wx:key="*this" data-q="{{item}}" bindtap="useKeyword">{{item}}</view>
+      </view>
     </view>
+    <view class="v4-empty search-tip" wx:else>
+      <view class="v4-empty__title">想找什么就搜什么</view>
+      <view>物品名、盒子名、标签、房间都能搜</view>
+    </view>
+  </block>
 
-    <view class="item-list" wx:if="{{results.length}}">
-      <view class="item-row result-row" wx:for="{{results}}" wx:key="id" bindtap="goResult" data-target="{{item.target}}">
-        <view class="thumb">
-          <image wx:if="{{item.coverUrl}}" src="{{item.coverUrl}}" mode="aspectFill" />
-          <text wx:else>{{item.initial}}</text>
+  <block wx:else>
+    <view class="search-count">{{searching ? '正在找…' : '找到 ' + results.length + ' 个结果'}}</view>
+
+    <view class="search-hero" wx:if="{{hero}}" style="background:{{hero.tint.soft}};">
+      <view class="search-hero__badge">
+        <image class="v4-ico v4-ico--xs" src="/assets/icons/check-sage.svg" />
+        <text>在这里</text>
+      </view>
+      <view class="search-hero__main" bindtap="openHeroItem">
+        <view class="search-hero__visual">
+          <image class="search-hero__art" src="{{hero.tint.art}}" mode="aspectFit" />
+          <view class="search-hero__emoji">
+            <image wx:if="{{hero.imageUrl}}" src="{{hero.imageUrl}}" mode="aspectFill" />
+            <text wx:else>{{hero.emoji}}</text>
+          </view>
         </view>
-        <view class="item-main">
-          <view class="result-title-line">
-            <view class="item-title">{{item.title}}</view>
-            <view class="result-type {{item.type === 'location' ? 'result-type--location' : ''}}">{{item.type === 'location' ? '位置' : '物品'}}</view>
-          </view>
-          <view class="result-path" wx:if="{{item.path}}">
-            <view class="app-icon app-icon--place app-icon--sm app-icon--muted"></view>
-            <text>{{item.path}}</text>
-          </view>
-          <view class="item-meta">{{item.subtitle}} · 更新 {{item.updatedLabel}}</view>
-          <view class="tag-list" wx:if="{{item.tags.length}}">
-            <text class="tag" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this">{{tag}}</text>
+        <view class="search-hero__copy">
+          <view class="search-hero__name">{{hero.name}}</view>
+          <view class="search-hero__meta">×{{hero.quantity}}{{hero.note ? ' · ' + hero.note : ''}}</view>
+          <view class="search-hero__place" style="color:{{hero.tint.ink}};">
+            <view class="app-icon app-icon--place app-icon--sm"></view>
+            <text>{{hero.crumb || hero.fullPath}}</text>
           </view>
         </view>
       </view>
+      <view class="search-hero__box" wx:if="{{hero.boxName}}">
+        <image class="v4-ico v4-ico--sm" src="/assets/icons/grid-muted.svg" />
+        <text class="search-hero__box-name">{{hero.boxName}}</text>
+      </view>
+      <view class="search-hero__actions">
+        <button class="v4-btn v4-btn--dark search-hero__btn" hover-class="search-press" bindtap="openHeroBox">打开这个盒子</button>
+        <button class="v4-btn v4-btn--ghost search-hero__btn" hover-class="search-press" loading="{{takingOut}}" disabled="{{takingOut || hero.quantity <= 0}}" bindtap="takeOutOne">我拿走 1 个</button>
+      </view>
     </view>
 
-    <view class="empty" wx:else>
-      <view class="empty-title">{{searched ? '没有找到相关结果' : '输入关键词开始搜索'}}</view>
-      <view>支持按物品名称、收纳盒名、标签或房间位置快速定位。</view>
+    <view class="search-section" wx:if="{{others.length}}">{{hero ? '其他相关' : '搜索结果'}}</view>
+    <view class="search-list" wx:if="{{others.length}}">
+      <view class="v4-card search-row" hover-class="search-press" wx:for="{{others}}" wx:key="target" data-target="{{item.target}}" bindtap="goResult">
+        <view class="v4-emoji">
+          <image wx:if="{{item.coverUrl}}" src="{{item.coverUrl}}" mode="aspectFill" />
+          <image wx:elif="{{item.art}}" src="{{item.art}}" mode="aspectFit" />
+          <text wx:else>{{item.emoji}}</text>
+        </view>
+        <view class="search-row__copy">
+          <view class="search-row__title">
+            <text class="search-row__name">{{item.title}}</text>
+            <text class="search-row__type" wx:if="{{item.type === 'location'}}">盒子</text>
+          </view>
+          <view class="search-row__sub">{{item.path || item.subtitle}}</view>
+        </view>
+        <text class="search-row__qty" wx:if="{{item.type !== 'location'}}">{{item.subtitle}}</text>
+        <image class="v4-ico v4-ico--sm" wx:else src="/assets/icons/chev-soft.svg" />
+      </view>
     </view>
-  </view>
+
+    <view class="search-miss" wx:if="{{!searching && !results.length}}">
+      <view class="search-miss__title">没找到「{{q}}」</view>
+      <view class="search-miss__desc">可能还没记进来，或者换个说法试试</view>
+      <view class="search-miss__actions">
+        <button class="v4-btn v4-btn--primary search-miss__btn" hover-class="search-press" bindtap="goAIAsk">现在记一下</button>
+      </view>
+    </view>
+  </block>
 </view>

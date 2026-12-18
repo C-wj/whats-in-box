@@ -436,7 +436,7 @@ Page({
           content: '已为该物品设置过期时间，是否授权到期前 7 天微信提醒一次？',
           cancelText: '暂不',
           confirmText: '开启提醒',
-          confirmColor: '#059669',
+          confirmColor: '#2F6BFF',
           success: (modalRes) => {
             if (!modalRes.confirm) {
               resolve();

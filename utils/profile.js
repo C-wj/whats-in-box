@@ -2,7 +2,7 @@ const config = require('./config');
 
 const defaultProfile = {
   profileName: '我的收纳',
-  profileMeta: '标准方案 · 自 2023 年起',
+  profileMeta: '收纳新手 · 慢慢整理',
   avatarText: '箱',
   avatarUrl: '',
 };

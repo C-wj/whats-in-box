@@ -11,7 +11,7 @@
 
   <view class="edit-card card" wx:if="{{editingName}}">
     <view class="edit-title">重命名标签：{{editingName}}</view>
-    <input class="edit-input" value="{{newName}}" placeholder="输入新的标签名" placeholder-style="color:#8b9791;" bindinput="onNewNameInput" focus />
+    <input class="edit-input" value="{{newName}}" placeholder="输入新的标签名" placeholder-style="color:#9AA3AF;" bindinput="onNewNameInput" focus />
     <view class="edit-actions">
       <button class="edit-btn" bindtap="cancelRename">取消</button>
       <button class="edit-btn edit-btn--primary" bindtap="saveRename">保存更改</button>

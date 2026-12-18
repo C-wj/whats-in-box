@@ -1,5 +1,6 @@
 const api = require('../../utils/api');
 const config = require('../../utils/config');
+const { normalizeItem, unwrapList } = require('../../utils/format');
 const {
   getProfile,
   isDefaultProfile,
@@ -7,19 +8,26 @@ const {
   saveProfile,
 } = require('../../utils/profile');
 
+const EMPTY_STATS = {
+  itemCount: 0,
+  boxCount: 0,
+  labelCount: 0,
+  dueCount: 0,
+};
+
 Page({
   data: {
-    serviceStatus: '未知',
+    nav: {},
+    serviceStatus: '检测中',
     isLoggedIn: false,
     profile: getProfile(),
-    stats: {
-      itemCount: 0,
-      locationCount: 0,
-      labelCount: 0,
-      expiredCount: 0,
-      expiringCount: 0,
+    stats: EMPTY_STATS,
+    monthLabel: `${new Date().getMonth() + 1} 月`,
+    month: {
+      added: 0,
+      aiUsed: 0,
+      aiEnabled: false,
     },
-    nav: {},
   },
 
   onLoad() {
@@ -27,10 +35,11 @@ Page({
   },
 
   onShow() {
-    this.refreshLoginState();
+    this.setData({ isLoggedIn: !!wx.getStorageSync(config.tokenStorageKey) });
     this.loadProfile();
     this.checkHealth(false);
     this.loadStats();
+    this.loadMonth();
   },
 
   async loadProfile() {
@@ -45,12 +54,8 @@ Page({
       const profile = saveProfile(nextPayload.profile || nextPayload.data || nextPayload);
       this.setData({ profile });
     } catch (error) {
-      // 保留本地缓存展示，避免资料接口短暂不可用时页面闪空。
+      // 保留本地缓存展示
     }
-  },
-
-  refreshLoginState() {
-    this.setData({ isLoggedIn: !!wx.getStorageSync(config.tokenStorageKey) });
   },
 
   async loadStats() {
@@ -59,14 +64,35 @@ Page({
       this.setData({
         stats: {
           itemCount: summary.itemCount || 0,
-          locationCount: summary.boxCount || 0,
+          boxCount: summary.boxCount || 0,
           labelCount: summary.labelCount || 0,
-          expiredCount: summary.expiredCount || 0,
-          expiringCount: summary.expiringCount || 0,
+          dueCount: (summary.expiringCount || 0) + (summary.expiredCount || 0),
         },
       });
     } catch (error) {
-      this.setData({ stats: { itemCount: 0, locationCount: 0, labelCount: 0, expiredCount: 0, expiringCount: 0 } });
+      this.setData({ stats: EMPTY_STATS });
+    }
+  },
+
+  async loadMonth() {
+    const now = new Date();
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+    try {
+      const [itemPayload, quota] = await Promise.all([
+        api.listItems({ includeZero: true }),
+        api.getAIQuota().catch(() => null),
+      ]);
+      const items = unwrapList(itemPayload, ['items', 'data']).map(normalizeItem);
+      const added = items.filter((item) => (Date.parse(item.createdAt || '') || 0) >= monthStart).length;
+      this.setData({
+        month: {
+          added,
+          aiUsed: (quota && quota.usedThisMonth) || 0,
+          aiEnabled: Boolean(quota && quota.enabled),
+        },
+      });
+    } catch (error) {
+      // 小结失败不影响页面
     }
   },
 
@@ -80,7 +106,7 @@ Page({
     } catch (error) {
       this.setData({ serviceStatus: '离线' });
       if (showToast) {
-        wx.showToast({ title: '服务不可用', icon: 'none' });
+        wx.showToast({ title: '服务暂时不可用', icon: 'none' });
       }
     }
   },
@@ -90,18 +116,11 @@ Page({
       const data = await api.exportData();
       wx.setClipboardData({
         data: JSON.stringify(data, null, 2),
-        success: () => wx.showToast({ title: '已复制导出数据', icon: 'success' }),
+        success: () => wx.showToast({ title: '备份已复制', icon: 'success' }),
       });
     } catch (error) {
       wx.showToast({ title: '导出失败', icon: 'none' });
     }
-  },
-
-  logout() {
-    getApp().logout();
-    this.refreshLoginState();
-    this.setData({ stats: { itemCount: 0, locationCount: 0, labelCount: 0, expiredCount: 0, expiringCount: 0 } });
-    wx.showToast({ title: '已退出登录', icon: 'success' });
   },
 
   async login() {
@@ -109,7 +128,7 @@ Page({
     try {
       await getApp().ensureLogin();
       wx.hideLoading();
-      this.refreshLoginState();
+      this.setData({ isLoggedIn: true });
       wx.showToast({ title: '登录成功', icon: 'success' });
       this.loadStats();
     } catch (error) {
@@ -118,8 +137,8 @@ Page({
     }
   },
 
-  goHome() {
-    wx.redirectTo({ url: '/pages/home/index' });
+  goSpace() {
+    wx.redirectTo({ url: '/pages/space/index' });
   },
 
   goLocations() {
@@ -130,9 +149,8 @@ Page({
     wx.navigateTo({ url: '/pages/tags/index' });
   },
 
-  goReminders(event) {
-    const status = event.currentTarget.dataset.status || 'upcoming';
-    wx.navigateTo({ url: `/pages/reminders/index?status=${status}` });
+  goReminders() {
+    wx.redirectTo({ url: '/pages/reminders/index' });
   },
 
   goProfileEdit() {
@@ -141,19 +159,11 @@ Page({
 
   goAbout() {
     wx.showModal({
-      title: '关于我们',
-      content: '箱里有什么 · 我的收纳方案\n助你高效管理每一个盒子',
+      title: '箱里有什么',
+      content: '给家里每个箱子建一份小清单。\n拍一拍、说一说就能记，搜一下就知道东西在哪。',
       showCancel: false,
       confirmText: '知道了',
-      confirmColor: '#006d33',
+      confirmColor: '#2F6BFF',
     });
-  },
-
-  goScan() {
-    wx.navigateTo({ url: '/pages/scan/index' });
-  },
-
-  goNewItem() {
-    wx.navigateTo({ url: '/pages/item-form/index' });
   },
 });

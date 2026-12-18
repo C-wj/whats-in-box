@@ -112,7 +112,6 @@ Page({
       nav: getApp().globalData.nav || {},
       navPaddingStyle: this.buildNavPaddingStyle(),
     });
-    this.loadStats();
     this.loadLocations();
   },
 
@@ -224,7 +223,7 @@ Page({
       title: '删除位置',
       content: `确认删除“${target.name}”？`,
       confirmText: '删除',
-      confirmColor: '#ba1a1a',
+      confirmColor: '#C73A3F',
       success: async (res) => {
         if (!res.confirm) {
           return;
@@ -233,7 +232,6 @@ Page({
           await api.deleteLocation(id);
           wx.showToast({ title: '已删除', icon: 'success' });
           this.loadLocations();
-          this.loadStats();
         } catch (error) {
           wx.showToast({ title: '请先移动物品或删除子位置', icon: 'none' });
         }
@@ -250,15 +248,7 @@ Page({
     wx.navigateTo({ url: `/pages/reminders/index?status=${status}` });
   },
 
-  goHome() {
-    wx.redirectTo({ url: '/pages/home/index' });
-  },
-
-  goScan() {
-    wx.navigateTo({ url: '/pages/scan/index' });
-  },
-
-  goSettings() {
-    wx.navigateTo({ url: '/pages/settings/index' });
+  goBack() {
+    wx.navigateBack({ fail: () => wx.redirectTo({ url: '/pages/space/index' }) });
   },
 });

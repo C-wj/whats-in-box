@@ -1,6 +1,7 @@
 {
   "pages": [
     "pages/home/index",
+    "pages/space/index",
     "pages/scan/index",
     "pages/locations/index",
     "pages/location-form/index",
@@ -18,7 +19,7 @@
   "window": {
     "navigationStyle": "custom",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#F4F6F5",
+    "backgroundColor": "#F7F2EA",
     "backgroundTextStyle": "dark"
   },
   "style": "v2",
